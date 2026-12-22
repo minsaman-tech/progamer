@@ -132,6 +132,38 @@ h2.sec .cyan{color:var(--cyan)}
 .battle-log{background:#070c28;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;
   font-size:13px;line-height:1.8;min-height:82px;max-height:150px;overflow-y:auto;color:#c9d6f5}
 .battle-log b{color:var(--gold)}
+.battle-card{scroll-margin-top:88px}
+/* position passive / ability */
+.pos-skill{margin-top:12px;background:rgba(7,12,40,.55);border:1.5px solid var(--line);
+  border-radius:16px;padding:2px 14px;text-align:left}
+.skill-row{display:flex;gap:11px;align-items:flex-start;padding:11px 0;border-bottom:1px solid rgba(30,230,255,.14)}
+.skill-row:last-child{border-bottom:0}
+.skill-ic{width:40px;height:40px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;
+  font-size:19px;background:color-mix(in srgb,var(--accent) 14%,transparent);border:1px solid var(--line)}
+.skill-mid{flex:1;min-width:0}
+.skill-name{font-weight:900;font-size:14.5px}
+.skill-tag{display:inline-block;font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:999px;
+  background:rgba(30,230,255,.12);color:var(--cyan);border:1px solid var(--line);vertical-align:2px;margin-left:6px}
+.skill-tag.ability{background:rgba(157,107,255,.16);color:#c9a8ff;border-color:rgba(157,107,255,.55)}
+.skill-desc{color:var(--sub);font-size:12.5px;line-height:1.55;margin-top:2px}
+.passive-line{display:flex;align-items:center;gap:8px;margin-top:13px;padding:10px 13px;border-radius:13px;
+  background:rgba(7,12,40,.55);border:1px solid var(--line);font-size:12.5px;font-weight:800;color:var(--sub);text-align:left}
+.passive-line b{color:var(--txt)}
+.ability-btn{width:100%;display:flex;align-items:center;gap:11px;text-align:left;margin-top:9px;
+  padding:13px 15px;border-radius:16px;color:var(--txt);
+  background:rgba(22,31,71,.85);border:1.5px solid rgba(157,107,255,.55)}
+.ability-btn .ab-ic{font-size:25px;flex:none;line-height:1}
+.ability-btn .ab-mid{flex:1;min-width:0}
+.ability-btn .ab-mid b{display:block;font-size:15px;font-weight:900}
+.ability-btn .ab-mid small{display:block;color:var(--sub);font-size:12px;font-weight:700;margin-top:2px;line-height:1.45}
+.ability-btn .ab-state{flex:none;font-size:12.5px;font-weight:900;color:#c9a8ff;
+  background:rgba(157,107,255,.16);border:1px solid rgba(157,107,255,.55);padding:6px 11px;border-radius:999px}
+.ability-btn.ready{background:linear-gradient(180deg,#b78fff,var(--purple));color:#fff;border-color:#c9a8ff;
+  box-shadow:0 0 22px rgba(157,107,255,.55);animation:ability-pulse 1s ease-in-out infinite}
+.ability-btn.ready .ab-mid small{color:rgba(255,255,255,.85)}
+.ability-btn.ready .ab-state{background:#fff;color:#5b2ea6;border-color:#fff}
+.ability-btn.used{opacity:.5;animation:none}
+@keyframes ability-pulse{0%,100%{box-shadow:0 0 12px rgba(157,107,255,.4)}50%{box-shadow:0 0 26px rgba(157,107,255,.8)}}
 
 /* choice cards */
 .choice-grid{display:grid;gap:9px}
@@ -168,6 +200,10 @@ h2.sec .cyan{color:var(--cyan)}
 .equip .eg{font-size:12px;font-weight:900;margin-top:3px}
 .equip .ec{font-size:12.5px;color:var(--sub);margin-top:8px;font-weight:800}
 .equip .ec b{color:var(--gold)}
+.grade-ladder{display:flex;flex-wrap:wrap;gap:5px;margin:0 2px 12px;align-items:center}
+.grade-ladder .arr{color:var(--sub);font-size:11px;font-weight:900}
+.gpips{display:flex;gap:3px;margin-top:9px}
+.gpips i{flex:1;height:5px;border-radius:99px;background:#1a2456}
 
 /* league ladder */
 .ladder{display:grid;gap:8px}
@@ -380,14 +416,16 @@ input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 14px color-mix(
 .label{font-weight:900;font-size:14.5px;margin:20px 2px 10px}
 .label:first-child{margin-top:4px}
 /* top utility bar: 선물함 | 이벤트 | 설정 */
-#utilbar{position:sticky;top:0;z-index:25;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
-  padding:calc(12px + env(safe-area-inset-top,0px)) 16px 10px;background:linear-gradient(180deg,rgba(10,16,56,.96),rgba(10,16,56,.82));
+#utilbar{position:sticky;top:0;z-index:25;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;
+  padding:calc(12px + env(safe-area-inset-top,0px)) 12px 10px;background:linear-gradient(180deg,rgba(10,16,56,.96),rgba(10,16,56,.82));
   backdrop-filter:blur(14px);border-bottom:1px solid rgba(30,230,255,.16)}
 #utilbar[hidden]{display:none}
-.util-left{display:flex;gap:6px;align-items:center}
+.util-left{display:flex;gap:5px;align-items:center;flex:1;min-width:0}
 button.pill{color:var(--txt);min-height:36px}
-.util-right{margin-left:auto;display:flex;gap:6px}
-.icon-btn{position:relative;width:46px;min-height:50px;border-radius:15px;color:var(--txt);
+#utilbar .pill{white-space:nowrap;padding:5px 9px;font-size:12px;gap:4px;min-width:0;flex:0 1 auto}
+#utilbar .pill .pnum{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.util-right{margin-left:auto;display:flex;gap:5px;flex:none}
+.icon-btn{position:relative;width:42px;min-height:50px;border-radius:15px;color:var(--txt);
   background:rgba(22,31,71,.9);border:1.5px solid var(--line);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 0 3px}
 .icon-btn .iic{font-size:20px;line-height:1.15}
@@ -516,6 +554,13 @@ details.notice p{color:var(--sub);font-size:13px;line-height:1.65;margin:9px 0 0
 .reroll-btn{padding:8px 13px;border-radius:999px;background:rgba(157,107,255,.16);color:#c9a8ff;
   border:1.5px solid rgba(157,107,255,.6);font-weight:900;font-size:12.5px;min-height:38px}
 @media(max-width:380px){
+  #utilbar{gap:5px;padding-left:10px;padding-right:10px}
+  .util-left{gap:4px}
+  #utilbar .pill{padding:4px 7px;font-size:11.5px;gap:3px}
+  .util-right{gap:4px}
+  .icon-btn{width:38px;min-height:46px}
+  .icon-btn .iic{font-size:17px}
+  .icon-btn .ilb{font-size:9.5px}
   .event-side{width:96px;padding:10px 6px}
   .event-side button{font-size:12.5px;padding:10px 8px}
   .event-banner .eb-title{font-size:17.5px}
@@ -551,14 +596,38 @@ var LEAGUES=[
  {name:"월드 챔피언십 결승",title:"월드챔피언",place:"월드 결승 무대"}
 ];
 var POSITIONS=[
- {id:"dealer",name:"딜러",icon:"🎯",desc:"화력 담당",bonus:{aim:4,reflex:2}},
- {id:"tanker",name:"탱커",icon:"🛡️",desc:"앞라인 버티기",bonus:{hp:4,mental:2}},
- {id:"support",name:"서포터",icon:"💚",desc:"팀을 살리는 손",bonus:{strategy:4,mental:2}},
- {id:"jungle",name:"정글러",icon:"🌿",desc:"맵 전체를 읽는 눈",bonus:{strategy:3,reflex:3}},
- {id:"sniper",name:"스나이퍼",icon:"",desc:"한 발의 집중력",bonus:{aim:5,mental:1}}
+ {id:"dealer",name:"딜러",icon:"🎯",desc:"화력 담당",bonus:{aim:4,reflex:2},
+  passive:{name:"화력 집중",icon:"🔥",desc:"크리티컬 확률이 18%에서 30%로 올라가요."},
+  ability:{name:"풀버스트",icon:"💥",desc:"상대에게 기본 공격의 약 2배 이상 큰 피해를 줘요."}},
+ {id:"tanker",name:"탱커",icon:"🛡️",desc:"앞라인 버티기",bonus:{hp:4,mental:2},
+  passive:{name:"철벽",icon:"🛡️",desc:"받는 피해가 25% 줄고, 패배 위로금이 50% 늘어나요."},
+  ability:{name:"방벽 전개",icon:"🔰",desc:"체력을 20 회복하고 2턴 동안 받는 피해가 절반이 돼요."}},
+ {id:"support",name:"서포터",icon:"💚",desc:"팀을 살리는 손",bonus:{strategy:4,mental:2},
+  passive:{name:"응원 버프",icon:"💚",desc:"경기 중 매 턴 체력을 2 회복하고, 승리 팬 보상이 20% 늘어나요."},
+  ability:{name:"버프 오버드라이브",icon:"✨",desc:"체력을 12 회복하고 남은 경기 동안 공격 피해가 40% 늘어나요."}},
+ {id:"jungle",name:"정글러",icon:"🌿",desc:"맵 전체를 읽는 눈",bonus:{strategy:3,reflex:3},
+  passive:{name:"갱킹 루트",icon:"🌿",desc:"경기 첫 공격 피해가 70% 늘어나고, 연습 수익이 20% 늘어나요."},
+  ability:{name:"기습 갱킹",icon:"🗡️",desc:"상대에게 피해를 주고 다음 반격을 1회 무효로 만들어요."}},
+ {id:"sniper",name:"스나이퍼",icon:"",desc:"한 발의 집중력",bonus:{aim:5,mental:1},
+  passive:{name:"약점 조준",icon:"👁️",desc:"상대 체력이 35% 이하일 때 피해가 50% 늘어나고, 크리티컬 피해가 2.2배가 돼요."},
+  ability:{name:"헤드샷",icon:"🎯",desc:"확정으로 큰 피해를 줘요. 상대 체력이 35% 이하면 피해가 50% 더 늘어나요."}}
 ];
 var SNIPER_SVG='<svg class="pos-ic" viewBox="0 0 64 32" role="img" aria-label="저격총" xmlns="http://www.w3.org/2000/svg">'+'<path d="M2 13.5 15 11.5 19 15.5 17 21.5 6 22.5 2.5 18.5Z" fill="#7d92bd"/>'+'<path d="M4 13.8 13 12.4 14.5 15 5 16Z" fill="#aebfe0"/>'+'<rect x="16" y="12.5" width="19" height="5.5" rx="1.6" fill="#c7d4f2"/>'+'<rect x="34" y="13" width="15" height="4.4" rx="1.2" fill="#8fa3c8"/>'+'<path d="M38 14.2v2M42 14.2v2M46 14.2v2" stroke="#33477a" stroke-width="1.6" stroke-linecap="round"/>'+'<rect x="48" y="14.4" width="11" height="1.9" fill="#e6edff"/>'+'<rect x="57.5" y="13.2" width="5.5" height="4.2" rx="1" fill="#5b6f9e"/>'+'<path d="M59.5 14v2.6M61.5 14v2.6" stroke="#1ee6ff" stroke-width="1.1" stroke-linecap="round"/>'+'<rect x="22.5" y="9.8" width="2.6" height="3.2" fill="#5b6f9e"/><rect x="31" y="9.8" width="2.6" height="3.2" fill="#5b6f9e"/>'+'<rect x="19" y="5.8" width="17" height="4.6" rx="2.3" fill="#46598c"/>'+'<path d="M35 5.8h3.2l1.6 2.3-1.6 2.3H35Z" fill="#22335e"/>'+'<circle cx="38.6" cy="8.1" r="1.5" fill="#1ee6ff"/>'+'<rect x="16.6" y="6.6" width="3.2" height="3" rx="1.2" fill="#22335e"/>'+'<rect x="25.8" y="3.4" width="4.2" height="2.8" rx="1" fill="#5b6f9e"/>'+'<path d="M20 18h4.4l-1.6 8.2-3.4-.7Z" fill="#5b6f9e"/>'+'<path d="M28 18h5.4l-1.2 7.4-4.6-.8Z" fill="#7d92bd"/>'+'<path d="M44 17.6 40 27M44 17.6 48.4 27" stroke="#aebfe0" stroke-width="2.1" stroke-linecap="round"/>'+'<path d="M37.8 27.4h4.4M46.2 27.4h4.4" stroke="#aebfe0" stroke-width="2" stroke-linecap="round"/>'+'</svg>';
 function posIcon(p){return p.id==="sniper"?SNIPER_SVG:p.icon}
+function bonusText(p){
+  return Object.keys(p.bonus).map(function(k){
+    var st=STATS.filter(function(x){return x.id===k})[0];
+    return (st?st.name:k)+" +"+p.bonus[k];
+  }).join(" · ");
+}
+function skillRowsHTML(p){
+  return '<div class="skill-row"><span class="skill-ic">'+p.passive.icon+'</span><div class="skill-mid">'
+    +'<span class="skill-name">'+p.passive.name+'</span><span class="skill-tag">기본 패시브</span>'
+    +'<div class="skill-desc">'+p.passive.desc+'</div></div></div>'
+    +'<div class="skill-row"><span class="skill-ic">'+p.ability.icon+'</span><div class="skill-mid">'
+    +'<span class="skill-name">'+p.ability.name+'</span><span class="skill-tag ability">어빌리티 · 2턴 충전 · 경기당 1회</span>'
+    +'<div class="skill-desc">'+p.ability.desc+'</div></div></div>';
+}
 var STATS=[
  {id:"reflex",name:"반응속도",icon:"⚡",color:"#1ee6ff"},
  {id:"aim",name:"에임",icon:"🎯",color:"#ff3ea5"},
@@ -567,13 +636,16 @@ var STATS=[
  {id:"hp",name:"체력",icon:"💪",color:"#2ee6a8"}
 ];
 var EQUIP=[
- {id:"keyboard",name:"키보드",icon:"⌨️",grades:["동네 PC방 키보드","기계식 청축","프로 게이밍 키보드","레전드 커스텀 키보드"]},
- {id:"mouse",name:"마우스",icon:"🖱️",grades:["기본 마우스","무선 게이밍 마우스","초경량 프로 마우스","레전드 시그니처 마우스"]},
- {id:"headset",name:"헤드셋",icon:"🎧",grades:["PC방 헤드셋","노이즈캔슬링 헤드셋","대회용 헤드셋","레전드 오디오 헤드셋"]},
- {id:"chair",name:"게이밍 의자",icon:"🪑",grades:["플라스틱 의자","쿠션 의자","프로 게이밍 체어","레전드 챔피언 체어"]}
+ {id:"keyboard",name:"키보드",icon:"⌨️",grades:["동네 PC방 키보드","기계식 청축","프로 게이밍 키보드","레전드 커스텀 키보드","신화 룬 각인 키보드","초월 광축 키보드","불멸 티타늄 키보드","월드챔피언 키보드"]},
+ {id:"mouse",name:"마우스",icon:"🖱️",grades:["기본 마우스","무선 게이밍 마우스","초경량 프로 마우스","레전드 시그니처 마우스","신화 정밀 마우스","초월 8K 폴링 마우스","불멸 카본 마우스","월드챔피언 마우스"]},
+ {id:"headset",name:"헤드셋",icon:"🎧",grades:["PC방 헤드셋","노이즈캔슬링 헤드셋","대회용 헤드셋","레전드 오디오 헤드셋","신화 공간음향 헤드셋","초월 사운드 헤드셋","불멸 스튜디오 헤드셋","월드챔피언 헤드셋"]},
+ {id:"chair",name:"게이밍 의자",icon:"🪑",grades:["플라스틱 의자","쿠션 의자","프로 게이밍 체어","레전드 챔피언 체어","신화 인체공학 체어","초월 마사지 체어","불멸 카본 체어","월드챔피언 체어"]}
 ];
-var GRADE_NAMES=["일반","고급","희귀","레전드"];
-var GRADE_COLORS=["#9fb0d8","#2ee6a8","#9d6bff","#ffc94d"];
+/* 장비 등급 8단계: 일반 → 고급 → 희귀 → 레전드 → 신화 → 초월 → 불멸 → 월드챔피언 */
+var GRADE_NAMES=["일반","고급","희귀","레전드","신화","초월","불멸","월드챔피언"];
+var GRADE_COLORS=["#9fb0d8","#2ee6a8","#9d6bff","#ffc94d","#ff3ea5","#1ee6ff","#ff8a3d","#f5f7ff"];
+var GRADE_BONUS=[0,6,12,18,26,36,48,62]; /* 등급별 누적 전투력 보너스 (높은 등급일수록 상승폭 확대) */
+var EQUIP_COSTS=[220,650,1600,3000,5500,10000,18000]; /* 다음 등급 업그레이드 비용 */
 var OPP_A=["번개","새벽","폭풍","그림자","불꽃","얼음","질풍","무적","황금","심야","폭주","고요한","날쌘","묵직한","반짝이는","잠자는"];
 var OPP_B=["늑대","매","호랑이","여우","용","곰","독수리","표범","기사","해적","닌자","로봇","유령","왕","검사","사수"];
 var CHOICE_POOL=[
@@ -650,7 +722,7 @@ var CHOICE_POOL=[
    리더보드·인앱결제·닉네임 중복확인(checkNickname) 함수를 연결해요.
    연결이 없는 환경에서는 임의의 보상이나
    순위를 만들지 않고, 해당 기능만 안내 문구로 대체해요. */
-var APP_VERSION="1.0.0";
+var APP_VERSION="1.1.0";
 var SAVE_KEY="progamer-save-v1";
 /* 인앱결제 상품: 앱인토스 콘솔에 상품을 등록한 뒤 sku를 채우면 구매가 열려요.
    가격은 콘솔 등록가와 반드시 같아야 해요. */
@@ -836,14 +908,14 @@ function newState(){
     nick:draft.nick.trim().normalize("NFC"),pos:pos,accent:draft.accent,
     age:17,coin:350,trophy:0,ticket:0,fans:32,stage:0,stats:stats,createdAt:Date.now(),lastOfflineAt:Date.now(),
     equip:{keyboard:0,mouse:0,headset:0,chair:0},
-    wins:0,losses:0,inherit:0,
+    wins:0,losses:0,inherit:0,abilityUses:0,
     missions:{match:0,upgrade:0,choice:0},
     career:[{t:"PC방에서 첫 발을 떼다",d:"동네 PC방 대회에 출전 신청을 했다. 여기서부터 시작이다.",chip:"프로 데뷔"}]
   };
 }
 function leagueIdx(){return Math.min(7,Math.floor(S.stage/8))}
 function isBoss(st){return st%8===7}
-function equipBonus(){var b=0;EQUIP.forEach(function(e){b+=S.equip[e.id]*6});return b}
+function equipBonus(){var b=0;EQUIP.forEach(function(e){b+=GRADE_BONUS[S.equip[e.id]]||0});return b}
 function power(){var t=equipBonus();STATS.forEach(function(s){t+=S.stats[s.id]});return t}
 function oppName(st){return OPP_A[(st*7+3)%OPP_A.length]+OPP_B[(st*11+5)%OPP_B.length]}
 function oppPower(st){return 58+st*13+(isBoss(st)?26:0)}
@@ -887,6 +959,8 @@ function loadGame(){
       if(!savedNick.ok){S=null;return false}
       S.nick=savedNick.nick;
       S.pos=POSITIONS.filter(function(p){return p.id===data.S.pos})[0]||POSITIONS[0];
+      if(!S.equip)S.equip={};
+      EQUIP.forEach(function(e){var v=+S.equip[e.id];S.equip[e.id]=isNaN(v)?0:Math.max(0,Math.min(GRADE_NAMES.length-1,v))});
       draft.nick=S.nick;draft.pos=S.pos.id;draft.accent=S.accent;
       nickCheck={value:S.nick,status:"ok",reason:"local"};
       Object.keys(data.ui||{}).forEach(function(k){ui[k]=data.ui[k]});
@@ -997,7 +1071,10 @@ function toast(msg){
   var t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);
   clearTimeout(ui.toastTimer);ui.toastTimer=setTimeout(function(){t.remove()},2600);
 }
-function offlineRatePerHour(){return 180+S.stage*10}
+function offlineRatePerHour(){
+  var r=180+S.stage*10;
+  return S.pos.id==="jungle"?Math.round(r*1.2):r; /* 정글러 패시브: 연습 수익 +20% */
+}
 function offlineAmt(){
   if(!S)return 0;
   var hours=Math.min(8,Math.max(0,(Date.now()-S.lastOfflineAt)/3600000));
@@ -1074,14 +1151,17 @@ function renderCreate(){
    +(Platform.nicknameCheckAvailable()?"":" · 전체 이용자 중복은 서버 연결 후 확인돼요")+'</p>'
    +'<div class="label">포지션 선택</div><div class="pos-grid">'
    +POSITIONS.map(function(p){return '<button class="pos-btn '+(draft.pos===p.id?"on":"")+'" data-pos="'+p.id+'"><span class="pic">'+posIcon(p)+'</span>'+p.name+'</button>'}).join("")
-   +'</div><p class="muted" id="posdesc" style="margin:8px 2px 0"></p>'
+   +'</div><div id="posdesc"></div>'
    +'<div class="label">팀 컬러 <span style="color:'+tc.hex+'">'+tc.name+'</span></div><div class="swatches">'
    +TEAM_COLORS.map(function(c){return '<button class="swatch '+(draft.accent===c.hex?"on":"")+'" data-accent="'+c.hex+'" style="background:'+c.hex+';--sw:'+c.hex+'" aria-label="팀 컬러 '+c.name+'" aria-pressed="'+(draft.accent===c.hex)+'"></button>'}).join("")
    +'</div><div style="height:24px"></div>'
    +'<button class="big-btn" id="start" disabled>선수 만들기 · 첫 경기로 🎮</button>'
    +'<p class="muted" style="text-align:center;margin-top:12px">'+(Platform.bridge()?"진행 상황은 자동으로 저장돼요.":"토스 앱에서는 진행 상황이 자동으로 저장돼요.")+' 시작하면 <button id="terms-link" style="background:none;color:var(--cyan);font-weight:900;padding:2px;min-height:24px;font-size:13px">이용약관</button>에 동의한 것으로 봐요.</p>';
   var desc=function(){var p=POSITIONS.filter(function(x){return x.id===draft.pos})[0];
-    document.getElementById("posdesc").innerHTML=posIcon(p)+" "+p.name+" — "+p.desc+" (시작 능력치 보너스)";};
+    document.getElementById("posdesc").innerHTML='<div class="pos-skill">'
+      +'<div style="padding:12px 0 2px;font-weight:900;font-size:14.5px">'+posIcon(p)+" "+p.name+" — "+p.desc
+      +'<span class="muted" style="display:block;font-weight:800;font-size:12.5px;margin-top:3px">시작 보너스 '+bonusText(p)+'</span></div>'
+      +skillRowsHTML(p)+'</div>';};
   desc();
   syncCreateNickUI();
   document.getElementById("nick").oninput=function(e){draft.nick=e.target.value;syncCreateNickUI()};
@@ -1151,7 +1231,7 @@ function renderHome(){
    +(b?'':'<button class="big-btn" id="fight">'+(boss?"👑 보스전 도전하기":"바로 플레이 ▶")+'</button>')
    +'</div>'
 
-   +'<div class="card'+(boss?" pink":"")+'"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">'
+   +'<div class="card battle-card'+(boss?" pink":"")+'" id="battle-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">'
    +'<b style="font-size:15.5px">'+(boss?"👑 보스전":"⚔️ 스테이지 "+(st+1))+' · '+lg.name+'</b>'
    +'<span class="muted" style="font-weight:900">'+(st%8+1)+' / 8</span></div>'
    +'<div class="vs-row"><div class="fighter" id="fighter-me"><div class="fimg">'+myImg()+'</div>'
@@ -1162,6 +1242,7 @@ function renderHome(){
    +'<div class="fname">'+oppName(st)+(boss?" 👑":"")+'</div><div class="fpow">전투력 '+oppPower(st)+'</div>'
    +'<div class="hpbar"><div class="hpfill" id="ophp" style="width:'+opHP+'%;background:linear-gradient(90deg,#ff6b6b,#ff3ea5)"></div></div></div></div>'
    +'<p class="muted" style="text-align:center;margin:13px 0 0">'+(power()>=oppPower(st)?"💡 전투력이 앞서요. 자신 있게 붙어보세요!":"💡 상대가 조금 강해요. 성장 탭에서 강화하면 유리해져요.")+'</p>'
+   +skillBattleHTML(b)
    +(b?'<div style="height:13px"></div><div class="battle-log" id="blog">'+b.log+'</div>':"")
    +'</div>'
 
@@ -1207,6 +1288,8 @@ function renderHome(){
   document.getElementById("home-rank").onclick=function(){ui.tab="ranking";render()};
   var fight=document.getElementById("fight");
   if(fight)fight.onclick=startBattle;
+  var abBtn=document.getElementById("ability-btn");
+  if(abBtn)abBtn.onclick=useAbility;
   app.querySelectorAll("[data-choice]").forEach(function(btn){btn.onclick=function(){pickChoice(+btn.dataset.choice)}});
   var reroll=document.getElementById("choice-reroll");
   if(reroll)reroll.onclick=function(){
@@ -1243,44 +1326,130 @@ function pickChoice(i){
 }
 
 /* ---------- battle ---------- */
+function abilityBtnInner(b){
+  var state=b.abilityUsed?"사용 완료":(b.turn>=2?"지금 사용!":"충전 중 "+b.turn+"/2턴");
+  return '<span class="ab-ic">'+S.pos.ability.icon+'</span><span class="ab-mid">'
+    +'<b>어빌리티 · '+S.pos.ability.name+'</b><small>'+S.pos.ability.desc+'</small></span>'
+    +'<span class="ab-state">'+state+'</span>';
+}
+function abilityBtnClass(b){
+  return "ability-btn"+(b.abilityUsed?" used":(b.turn>=2?" ready":""));
+}
+function skillBattleHTML(b){
+  if(!b)return '<div class="pos-skill">'+skillRowsHTML(S.pos)+'</div>';
+  return '<div class="passive-line"><span>'+S.pos.passive.icon+'</span><span>패시브 <b>「'+S.pos.passive.name+'」</b> 적용 중 · '+S.pos.passive.desc+'</span></div>'
+    +'<button class="'+abilityBtnClass(b)+'" id="ability-btn" aria-label="어빌리티 '+S.pos.ability.name+' 사용">'+abilityBtnInner(b)+'</button>';
+}
+function syncBattleDOM(b){
+  var logEl=document.getElementById("blog"),myEl=document.getElementById("myhp"),opEl=document.getElementById("ophp");
+  if(logEl){logEl.innerHTML=b.log;logEl.scrollTop=logEl.scrollHeight}
+  if(myEl)myEl.style.width=b.myHP+"%";
+  if(opEl)opEl.style.width=b.opHP+"%";
+  var ab=document.getElementById("ability-btn");
+  if(ab){ab.className=abilityBtnClass(b);ab.innerHTML=abilityBtnInner(b)}
+}
+function shakeFighter(id){
+  var el=document.getElementById(id);
+  if(el){el.classList.remove("hit");void el.offsetWidth;el.classList.add("hit")}
+}
+function useAbility(){
+  var b=ui.battle;
+  if(!b||b.finished)return;
+  if(b.abilityUsed){toast("어빌리티는 경기당 1회만 쓸 수 있어요");return}
+  if(b.turn<2){toast("⏳ 어빌리티 충전 중이에요 ("+b.turn+"/2턴)");return}
+  b.abilityUsed=true;
+  S.abilityUses=(S.abilityUses||0)+1;
+  var pid=S.pos.id,ratio=b.myPow/b.opPow,dmg=0,heal=0,msg="";
+  if(pid==="dealer"){
+    dmg=Math.round(15+ratio*9);
+    msg="💥 <b>풀버스트!</b> 상대에게 <b>-"+dmg+"</b>";
+  }else if(pid==="tanker"){
+    heal=Math.min(20,100-b.myHP);b.myHP+=heal;b.shieldTurns=2;
+    msg="🔰 <b>방벽 전개!</b> 체력 +"+heal+" · 2턴간 받는 피해 절반";
+  }else if(pid==="support"){
+    heal=Math.min(12,100-b.myHP);b.myHP+=heal;b.atkBuff=true;
+    msg="✨ <b>버프 오버드라이브!</b> 체력 +"+heal+" · 남은 경기 공격 +40%";
+  }else if(pid==="jungle"){
+    dmg=Math.round(11+ratio*6);b.oppStun=true;
+    msg="🗡️ <b>기습 갱킹!</b> 상대에게 <b>-"+dmg+"</b> · 다음 반격 무효";
+  }else{ /* sniper */
+    dmg=Math.round(17+ratio*8);
+    var execute=b.opHP<=35;
+    if(execute)dmg=Math.round(dmg*1.5);
+    msg="🎯 <b>헤드샷!</b> 상대에게 <b>-"+dmg+"</b>"+(execute?" 👁️약점 처형!":"");
+  }
+  if(dmg>0){b.opHP=Math.max(0,b.opHP-dmg);shakeFighter("fighter-opp")}
+  b.log+=msg+"<br>";
+  syncBattleDOM(b);
+  Platform.haptic();Platform.log("ability_used",{position:pid});
+  saveGame();
+  if(b.opHP<=0){
+    b.finished=true;clearInterval(b.timer);
+    setTimeout(function(){finishBattle(true)},650);
+  }
+}
 function startBattle(){
-  var st=S.stage,my=power(),op=oppPower(st);
-  ui.battle={myHP:100,opHP:100,log:"⚔️ <b>"+esc(S.nick)+"</b> vs <b>"+oppName(st)+"</b> 경기 시작!<br>",turn:0};
+  var st=S.stage,my=power(),op=oppPower(st),pid=S.pos.id;
+  ui.battle={myHP:100,opHP:100,turn:0,myPow:my,opPow:op,abilityUsed:false,
+    shieldTurns:0,oppStun:false,atkBuff:false,finished:false,timer:null,
+    log:"⚔️ <b>"+esc(S.nick)+"</b> vs <b>"+oppName(st)+"</b> 경기 시작!<br>"
+      +S.pos.passive.icon+" 패시브 「"+S.pos.passive.name+"」 적용 중 · 어빌리티 「"+S.pos.ability.name+"」는 2턴 충전 후 사용할 수 있어요<br>"};
   renderHome();
+  var bc=document.getElementById("battle-card");
+  if(bc){
+    var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    bc.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
+  }
   var iv=setInterval(function(){
     var b=ui.battle;if(!b){clearInterval(iv);return}
+    if(b.finished)return;
     b.turn++;
     var myDmg=Math.max(4,Math.round((my/op)*11+(Math.random()*8-2)));
-    var opDmg=Math.max(3,Math.round((op/my)*10+(Math.random()*8-3)));
-    var crit=Math.random()<0.18;
-    if(crit)myDmg=Math.round(myDmg*1.7);
+    var tags="";
+    if(pid==="jungle"&&b.turn===1){myDmg=Math.round(myDmg*1.7);tags+=" 🌿갱킹 루트!"}
+    if(pid==="sniper"&&b.opHP<=35){myDmg=Math.round(myDmg*1.5);tags+=" 👁️약점 조준!"}
+    if(b.atkBuff){myDmg=Math.round(myDmg*1.4);tags+=" ✨버프!"}
+    var crit=Math.random()<(pid==="dealer"?0.30:0.18); /* 딜러 패시브: 크리 확률 30% */
+    if(crit)myDmg=Math.round(myDmg*(pid==="sniper"?2.2:1.7)); /* 스나이퍼 패시브: 크리 2.2배 */
     b.opHP=Math.max(0,b.opHP-myDmg);
     var lines=["🎯 정확한 에임!","⚡ 번개 같은 반응!","🧠 빈틈을 파고들었다!","🔥 과감한 진입!"];
-    b.log+=lines[b.turn%lines.length]+" 상대에게 <b>-"+myDmg+"</b>"+(crit?" 크리티컬!":"")+"<br>";
-    var oppEl=document.getElementById("fighter-opp"),meEl=document.getElementById("fighter-me");
-    if(oppEl){oppEl.classList.remove("hit");void oppEl.offsetWidth;oppEl.classList.add("hit")}
+    b.log+=lines[b.turn%lines.length]+" 상대에게 <b>-"+myDmg+"</b>"+(crit?" 크리티컬!":"")+tags+"<br>";
+    shakeFighter("fighter-opp");
     if(b.opHP>0){
-      b.myHP=Math.max(0,b.myHP-opDmg);
-      b.log+="💥 상대의 반격 <b>-"+opDmg+"</b><br>";
-      if(meEl){meEl.classList.remove("hit");void meEl.offsetWidth;meEl.classList.add("hit")}
+      if(b.oppStun){
+        b.oppStun=false;
+        b.log+="🗡️ 기습에 걸려 상대가 반격하지 못했다!<br>";
+      }else{
+        var opDmg=Math.max(3,Math.round((op/my)*10+(Math.random()*8-3)));
+        var otags="";
+        if(pid==="tanker"){opDmg=Math.max(2,Math.round(opDmg*0.75));otags+=" 🛡️철벽"}
+        if(b.shieldTurns>0){opDmg=Math.max(1,Math.round(opDmg*0.5));b.shieldTurns--;otags+=" 🔰방벽"}
+        b.myHP=Math.max(0,b.myHP-opDmg);
+        b.log+="💥 상대의 반격 <b>-"+opDmg+"</b>"+otags+"<br>";
+        shakeFighter("fighter-me");
+      }
+      if(pid==="support"&&b.myHP>0&&b.myHP<100){
+        var heal=Math.min(2,100-b.myHP);b.myHP+=heal;
+        b.log+="💚 응원 버프 체력 +"+heal+"<br>";
+      }
     }
-    var logEl=document.getElementById("blog"),myEl=document.getElementById("myhp"),opEl=document.getElementById("ophp");
-    if(logEl){logEl.innerHTML=b.log;logEl.scrollTop=logEl.scrollHeight}
-    if(myEl)myEl.style.width=b.myHP+"%";
-    if(opEl)opEl.style.width=b.opHP+"%";
+    syncBattleDOM(b);
     if(b.opHP<=0||b.myHP<=0||b.turn>=14){
+      b.finished=true;
       clearInterval(iv);
       var win=b.opHP<=0||(b.myHP>b.opHP);
       setTimeout(function(){finishBattle(win)},650);
     }
   },620);
+  ui.battle.timer=iv;
 }
 function finishBattle(win){
   var st=S.stage,boss=isBoss(st),prevLeague=leagueIdx(),prevTier=tierOf(rankScore());
   ui.battle=null;S.missions.match++;
   if(win){
     S.wins++;
-    var coin=90+st*16+(boss?220:0),fans=14+st*4+(boss?90:0);
+    var coin=90+st*16+(boss?220:0),fansBase=14+st*4+(boss?90:0);
+    var fans=S.pos.id==="support"?Math.round(fansBase*1.2):fansBase; /* 서포터 패시브: 팬 보상 +20% */
     S.coin+=coin;S.fans+=fans;
     var trophyGain=boss?2:0;S.trophy+=trophyGain;
     var promoted=false,champion=false;
@@ -1301,15 +1470,19 @@ function finishBattle(win){
       +'<h3>'+(champion?"🏆 월드챔피언!":promoted?"🎉 "+LEAGUES[leagueIdx()].title+" 승급!":boss?"👑 보스전 승리!":"🎉 승리!")+'</h3>'
       +'<p class="muted">'+oppName(st)+'을(를) 꺾었어요.<br>🪙 +'+fmt(coin)+' 코인 · 팬 +'+fmt(fans)+'명'+(trophyGain?" · 🏆 트로피 +"+trophyGain:"")
       +(promoted?"<br>캐릭터가 <b style='color:var(--cyan)'>"+LEAGUES[leagueIdx()].title+"</b> 모습으로 성장했어요! 새 선택 카드도 열렸어요 🃏":"")
+      +(S.pos.id==="support"?"<br>💚 응원 버프 패시브로 팬 보상이 20% 늘었어요":"")
       +(tierUp?"<br>🏅 랭킹 티어 승급! <b style='color:"+newTier.color+"'>"+newTier.icon+" "+newTier.name+" 티어</b> · "+fmt(rankScore())+"점":"")+'</p>'
       +'<button class="big-btn" id="m-close">계속하기</button>');
     document.getElementById("m-close").onclick=function(){closeModal();render()};
   }else{
     S.losses++;
-    var consolation=35+st*5;S.coin+=consolation;
+    var consolation=Math.round((35+st*5)*(S.pos.id==="tanker"?1.5:1)); /* 탱커 패시브: 위로금 +50% */
+    S.coin+=consolation;
     render();
     showModal('<div class="big-ic">📓</div><h3>아쉽게 패배…</h3>'
-      +'<p class="muted">복기 노트에 배운 점을 적었어요. 참가 보상 🪙 +'+fmt(consolation)+'<br>강화하고 다시 붙으면 이길 수 있어요.</p>'
+      +'<p class="muted">복기 노트에 배운 점을 적었어요. 참가 보상 🪙 +'+fmt(consolation)
+      +(S.pos.id==="tanker"?"<br>🛡️ 철벽 패시브로 위로금이 50% 늘었어요":"")
+      +'<br>강화하고 다시 붙으면 이길 수 있어요.</p>'
       +'<button class="big-btn purple" id="m-ad">📺 광고 보고 멘탈 회복 + 즉시 재도전</button>'
       +'<div style="height:9px"></div><button class="ghost-btn" id="m-growth">📈 강화하러 가기</button>'
       +'<div style="height:9px"></div><button class="ghost-btn" id="m-close">닫기</button>');
@@ -1321,25 +1494,35 @@ function finishBattle(win){
 
 /* ---------- growth ---------- */
 function statCost(id){return 60+S.stats[id]*7}
-function equipCost(e){var lv=S.equip[e.id];return lv>=3?null:[220,650,1600][lv]}
+function equipCost(e){var lv=S.equip[e.id];return lv>=GRADE_NAMES.length-1?null:EQUIP_COSTS[lv]}
 function renderGrowth(){
   var html=topbarHTML()
    +'<div class="stage-hero">'+myImg()
    +'<div class="hero-tag">성장 '+(leagueIdx()+1)+'단계 · <b>'+LEAGUES[leagueIdx()].title+'</b></div>'
    +'<div class="hero-fans">⚔️ 전투력 '+power()+'</div></div>'
-   +'<h2 class="sec" style="margin-top:4px">캐릭터 <span class="cyan">스탯</span></h2>'
+   +'<h2 class="sec" style="margin-top:4px">'+posIcon(S.pos)+' '+S.pos.name+' <span class="cyan">포지션 스킬</span></h2>'
+   +'<div class="card">'+skillRowsHTML(S.pos)
+   +'<p class="muted" style="margin:10px 0 0">어빌리티는 경기 중 2턴 충전 후 경기당 1회 사용할 수 있어요. 지금까지 '+(S.abilityUses||0)+'회 사용했어요.</p></div>'
+   +'<h2 class="sec">캐릭터 <span class="cyan">스탯</span></h2>'
    +'<p class="muted" style="margin:0 2px 10px">강화는 항상 성공해요. 실패·하락은 없어요.</p>'
    +'<div class="card">'+statRowsHTML(true)+'</div>'
    +'<h2 class="sec">🎒 장비 <span class="cyan">업그레이드</span></h2>'
-   +'<p class="muted" style="margin:0 2px 10px">뽑기 없이 코인으로 확정 구매해요. 등급이 오르면 전투력 +6.</p>'
+   +'<p class="muted" style="margin:0 2px 10px">뽑기 없이 코인으로 확정 구매해요. 장비마다 8단계 등급까지 올릴 수 있고, 높은 등급일수록 전투력 보너스가 커져요.</p>'
+   +'<div class="grade-ladder">'+GRADE_NAMES.map(function(g,i){
+      return (i?'<span class="arr">›</span>':"")+'<span class="chip" style="background:'+GRADE_COLORS[i]+';color:#0a1030">'+g+'</span>';
+    }).join("")+'</div>'
    +'<div class="equip-grid">'
    +EQUIP.map(function(e){
-      var lv=S.equip[e.id],cost=equipCost(e);
-      return '<button class="equip" data-equip="'+e.id+'" '+(cost===null||S.coin<cost?"disabled style=opacity:.55":"")+'>'
-        +'<span class="chip" style="background:'+GRADE_COLORS[lv]+';color:#0a1030">'+GRADE_NAMES[lv]+'</span>'
+      var lv=S.equip[e.id],cost=equipCost(e),max=lv>=GRADE_NAMES.length-1;
+      var pips="";for(var i=0;i<GRADE_NAMES.length;i++)pips+='<i'+(i<=lv?' style="background:'+GRADE_COLORS[lv]+'"':"")+'></i>';
+      return '<button class="equip" data-equip="'+e.id+'" style="border-color:'+GRADE_COLORS[lv]
+        +(lv>=4?';box-shadow:0 0 16px '+GRADE_COLORS[lv]+'55':"")
+        +(cost===null||S.coin<cost?';opacity:.55':"")+'"'+(cost===null||S.coin<cost?" disabled":"")+'>'
+        +'<span class="chip" style="background:'+GRADE_COLORS[lv]+';color:#0a1030">'+GRADE_NAMES[lv]+' · '+(lv+1)+'/'+GRADE_NAMES.length+'단계</span>'
         +'<div class="eic" style="margin-top:8px">'+e.icon+'</div><div class="en">'+e.grades[lv]+'</div>'
-        +'<div class="eg" style="color:'+GRADE_COLORS[lv]+'">전투력 +'+(lv*6)+'</div>'
-        +'<div class="ec">'+(cost===null?"최고 등급 달성 🏆":"업그레이드 <b>🪙 "+fmt(cost)+"</b>")+'</div></button>';
+        +'<div class="eg" style="color:'+GRADE_COLORS[lv]+'">전투력 +'+GRADE_BONUS[lv]+(max?"":" → +"+GRADE_BONUS[lv+1])+'</div>'
+        +'<div class="gpips">'+pips+'</div>'
+        +'<div class="ec">'+(cost===null?"최고 등급 달성 🏆":GRADE_NAMES[lv+1]+' 업그레이드 <b>🪙 '+fmt(cost)+'</b>')+'</div></button>';
     }).join("")+'</div>'
    +'<p class="muted" style="margin-top:12px">코인이 부족하면 홈에서 경기를 돌리거나 접속 보상을 받아보세요. 자리가 비어 있는 동안에도 연습 수익이 쌓여요.</p>';
   app.innerHTML=html;
@@ -1352,8 +1535,9 @@ function renderGrowth(){
   app.querySelectorAll("[data-equip]").forEach(function(b){b.onclick=function(){
     var e=EQUIP.filter(function(x){return x.id===b.dataset.equip})[0],cost=equipCost(e);
     if(cost===null||S.coin<cost)return;
+    var gain=GRADE_BONUS[S.equip[e.id]+1]-GRADE_BONUS[S.equip[e.id]];
     S.coin-=cost;S.equip[e.id]++;S.missions.upgrade++;
-    render();toast(e.icon+" "+e.grades[S.equip[e.id]]+" 장착! 전투력 +6");
+    render();toast(e.icon+" "+e.grades[S.equip[e.id]]+" 장착! "+GRADE_NAMES[S.equip[e.id]]+" 등급 · 전투력 +"+gain);
   }});
 }
 
@@ -1610,6 +1794,8 @@ function renderCareer(){
    +'<div class="hero-tag"><b>'+esc(S.nick)+'</b> · '+lg.title+'</div>'
    +'<div class="hero-fans">💗 팬 '+fmt(S.fans)+'명</div></div>'
    +'<div class="card"><div class="kv"><span>포지션</span><b>'+posIcon(S.pos)+" "+S.pos.name+'</b></div>'
+   +'<div class="kv"><span>기본 패시브</span><b>'+S.pos.passive.icon+" "+S.pos.passive.name+'</b></div>'
+   +'<div class="kv"><span>어빌리티</span><b>'+S.pos.ability.icon+" "+S.pos.ability.name+' · '+(S.abilityUses||0)+'회 사용</b></div>'
    +'<div class="kv"><span>나이</span><b>'+S.age+'세</b></div>'
    +'<div class="kv"><span>현재 리그</span><b>'+lg.name+' (스테이지 '+(S.stage+1)+'/64)</b></div>'
    +'<div class="kv"><span>전적</span><b>'+S.wins+'승 '+S.losses+'패</b></div>'
@@ -1629,7 +1815,7 @@ function renderCareer(){
    +'<div style="height:9px"></div><button class="ghost-btn" id="reset" style="color:var(--red)">게임 데이터 초기화</button></div>';
   app.innerHTML=html;
   document.getElementById("share").onclick=function(){
-    var text="🎧 프로게이머 키우기\n"+S.nick+" ("+S.pos.name+") · "+lg.title+"\n"+lg.name+" 스테이지 "+(S.stage+1)+"/64 · "+S.wins+"승 "+S.losses+"패 · 팬 "+fmt(S.fans)+"명\nPC방에서 월드챔피언까지, 하루 3분씩 키우는 중!";
+    var text="🎧 프로게이머 키우기\n"+S.nick+" ("+S.pos.name+") · "+lg.title+"\n패시브 「"+S.pos.passive.name+"」 · 어빌리티 「"+S.pos.ability.name+"」\n"+lg.name+" 스테이지 "+(S.stage+1)+"/64 · "+S.wins+"승 "+S.losses+"패 · 팬 "+fmt(S.fans)+"명\nPC방에서 월드챔피언까지, 하루 3분씩 키우는 중!";
     if(navigator.share){
       navigator.share({title:"프로게이머 키우기",text:text}).catch(function(){});
     }else copyText(text,"📋 커리어 카드 문구를 복사했어요");
@@ -1738,9 +1924,9 @@ function renderUtilbar(){
   var gifts=giftItems().length;
   var eventDot=gifts>0&&ui.eventHideDate!==todayKey();
   bar.innerHTML='<div class="util-left">'
-    +'<button class="pill" id="util-coin" aria-label="코인 충전">🪙 '+fmt(S.coin)+' <span class="plus">+</span></button>'
-    +'<button class="pill" id="util-trophy" aria-label="트로피와 랭킹 보기">🏆 '+fmt(S.trophy)+'</button>'
-    +(S.ticket>0?'<span class="pill" aria-label="리롤권 '+S.ticket+'장">🎟️ '+fmt(S.ticket)+'</span>':"")
+    +'<button class="pill" id="util-coin" aria-label="코인 충전"><span>🪙</span><span class="pnum">'+fmt(S.coin)+'</span><span class="plus">+</span></button>'
+    +'<button class="pill" id="util-trophy" aria-label="트로피와 랭킹 보기"><span>🏆</span><span class="pnum">'+fmt(S.trophy)+'</span></button>'
+    +(S.ticket>0?'<span class="pill" aria-label="리롤권 '+S.ticket+'장"><span>🎟️</span><span class="pnum">'+fmt(S.ticket)+'</span></span>':"")
     +'</div><div class="util-right">'
     +'<button class="icon-btn" id="util-gift" aria-label="선물함 열기, 받을 선물 '+gifts+'개"><span class="iic">🎁</span><span class="ilb">선물함</span>'
     +(gifts>0?'<span class="badge">'+gifts+'</span>':"")+'</button>'
@@ -2071,13 +2257,17 @@ function settingsSubHTML(view){
       }).join("")+'</div>'
       +'<p class="muted">팀 컬러를 바꾸면 캐릭터 유니폼과 화면 포인트 컬러에 바로 반영돼요.</p>'
       +'<div class="set-group"><div class="set-row"><span class="s-name">포지션</span><span class="s-val">'+posIcon(S.pos)+" "+S.pos.name+'</span></div>'
+      +'<div class="set-row"><span class="s-name">기본 패시브</span><span class="s-val">'+S.pos.passive.icon+" "+S.pos.passive.name+'</span></div>'
+      +'<div class="set-row"><span class="s-name">어빌리티</span><span class="s-val">'+S.pos.ability.icon+" "+S.pos.ability.name+'</span></div>'
       +'<div class="set-row"><span class="s-name">현재 리그</span><span class="s-val">'+LEAGUES[leagueIdx()].name+'</span></div></div>';
   }
   if(view==="faq"){
     return head("자주 묻는 질문")
       +'<details class="notice" open><summary>코인은 어떻게 모아요?</summary><p>경기 승리, 접속 보상, 일일 미션, 출석 선물로 모아요. 자리가 비어 있는 동안에도 연습 수익이 쌓여요.</p></details>'
       +'<details class="notice"><summary>리롤권은 어디에 써요?</summary><p>홈의 오늘의 선택 카드를 다른 카드로 바꿀 때 1장씩 써요. 이벤트 상점에서 코인·팬·트로피로 교환할 수도 있어요.</p></details>'
+      +'<details class="notice"><summary>포지션 패시브와 어빌리티는 어떻게 써요?</summary><p>기본 패시브는 항상 자동으로 적용돼요. 어빌리티는 경기 중 2턴이 지나면 충전되고, 홈 경기 화면의 어빌리티 버튼을 눌러 경기당 1회 사용할 수 있어요. 포지션별 효과는 성장 탭에서 확인할 수 있어요.</p></details>'
       +'<details class="notice"><summary>강화는 실패하나요?</summary><p>아니요. 능력치와 장비 강화는 항상 성공하고, 하락도 없어요.</p></details>'
+      +'<details class="notice"><summary>장비 등급은 몇 단계까지 있나요?</summary><p>장비마다 일반 → 고급 → 희귀 → 레전드 → 신화 → 초월 → 불멸 → 월드챔피언, 총 8단계까지 올릴 수 있어요. 높은 등급일수록 전투력 보너스가 더 크게 늘어나요.</p></details>'
       +'<details class="notice"><summary>시즌 보상은 언제 받아요?</summary><p>시즌 마감 때 최종 순위 기준으로 선물함에 지급돼요. 랭킹 탭의 보상 보기에서 기준을 확인할 수 있어요.</p></details>';
   }
   if(view==="currency"){
