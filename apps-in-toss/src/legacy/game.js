@@ -1150,15 +1150,20 @@ function loadGame(){
 
 /* ---------- character art (growth stages 1-9) ---------- */
 function charSrc(tier){return "assets/char-"+(tier+1)+".webp"} /* tier 0..7 leagues, 8 = legend */
+/* v15: 상대 캐릭터를 그 스테이지가 속한 리그 단계로 정렬 — 일반 상대는 같은 리그 단계, 보스는 한 단계 위(최종 보스 st 63은 전설 char-9) */
 function oppTier(st){
   if(isBoss(st))return Math.min(8,Math.floor(st/8)+1);
-  var t=(st*3+2)%8;
-  if(S&&t===leagueIdx())t=(t+3)%8;
-  return t;
+  return Math.min(7,Math.floor(st/8));
+}
+/* v15: 같은 리그 안에서도 스테이지마다 색감·채도·명도만 살짝 변주 (모자·유니폼 글자가 거꾸로 보이지 않게 좌우 반전은 쓰지 않음) */
+function oppFilter(st){
+  var hue=((st*37)%49)-24; /* -24..+24도 — 피부·머리톤이 기괴해지지 않는 범위 */
+  var sat=(0.95+((st*13)%4)*0.05).toFixed(2); /* 0.95 / 1.00 / 1.05 / 1.10 */
+  var bri=(0.98+((st*7)%4)*0.02).toFixed(2); /* 0.98 / 1.00 / 1.02 / 1.04 */
+  return "hue-rotate("+hue+"deg) saturate("+sat+") brightness("+bri+")";
 }
 function oppImg(st,cls){
-  var hue=(st*47)%140-70;
-  return '<img class="char '+(cls||"")+'" src="'+charSrc(oppTier(st))+'" alt="상대 선수 '+oppName(st)+'" style="filter:hue-rotate('+hue+'deg) saturate(1.1)">';
+  return '<img class="char '+(cls||"")+'" src="'+charSrc(oppTier(st))+'" alt="상대 선수 '+oppName(st)+'" style="filter:'+oppFilter(st)+'">';
 }
 /* ---------- team color: recolor my character's uniform/trim ----------
    Each stage art has its own accent hue; rotate only clearly saturated
@@ -3437,6 +3442,8 @@ window.__progamer={
   safeLog:safeLog,
   /* v14 검증·디버그용 */
   ownedTitlesList:ownedTitlesList,hasOwnedTitle:hasOwnedTitle,equipTitle:equipTitle,trophyShopOwned:trophyShopOwned,
+  /* v15 검증·디버그용 */
+  oppTier:oppTier,oppFilter:oppFilter,oppImg:oppImg,isBoss:isBoss,charSrc:charSrc,get LEAGUES(){return LEAGUES},
   get ATTEND(){return ATTEND},get ROOKIE_GOALS(){return ROOKIE_GOALS},get GRADE_BONUS(){return GRADE_BONUS},get TROPHY_SHOP(){return TROPHY_SHOP}
 };
 
