@@ -61,6 +61,7 @@ var GRADE_NAMES=["일반","고급","희귀","레전드","신화","초월","불�
 var GRADE_COLORS=["#9fb0d8","#2ee6a8","#9d6bff","#ffc94d","#ff3ea5","#1ee6ff","#ff8a3d","#f5f7ff"];
 var GRADE_BONUS=[0,6,12,18,26,36,48,62]; /* 등급별 누적 전투력 보너스 (높은 등급일수록 상승폭 확대) */
 var EQUIP_COSTS=[220,650,1600,3000,5500,10000,18000]; /* 다음 등급 업그레이드 비용 */
+var EQUIP_TROPHY_COSTS=[0,0,0,0,1,2,3,0]; /* 승급 대상 등급 기준 트로피 재료: 초월(인덱스 5) 1개 · 불멸(6) 2개 · 월드챔피언(7) 3개. 현재 등급 인덱스로 조회 (신화 lv4→초월=1, 초월 lv5→불멸=2, 불멸 lv6→월드챔피언=3) */
 var OPP_A=["번개","새벽","폭풍","그림자","불꽃","얼음","질풍","무적","황금","심야","폭주","고요한","날쌘","묵직한","반짝이는","잠자는"];
 var OPP_B=["늑대","매","호랑이","여우","용","곰","독수리","표범","기사","해적","닌자","로봇","유령","왕","검사","사수"];
 var CHOICE_POOL=[
@@ -244,7 +245,10 @@ var AD_TIMEOUT_MS=180000; /* 광고 세션 최후 안전제한(3분) — 로드�
    광고가 화면에 뜨면 사용자가 보는 시간은 자유라서 콜백 이벤트로 판단(콜백이 영영 안 올 때만 실패 처리) */
 var AD_FAIL_MSG="지금은 광고를 불러올 수 없어요. 잠시 후 다시 시도해 주세요.";
 var AD_EXHAUSTED_MSG="오늘 광고 횟수를 다 썼어요 (자정 초기화)";
-var SEASON_BASE=300,SEASON_WIN_PTS=30,SEASON_STAGE_PTS=40,SEASON_BOSS_PTS=60; /* 주간 시즌 점수 공식 */
+var SEASON_BASE=300,SEASON_WIN_PTS=30,SEASON_BOSS_PTS=60,SEASON_MISSION_PTS=100,SEASON_DAILY_WIN_CAP=10; /* 주간 시즌 점수 공식(꾸준함 기준): 기본 300 + 하루 최대 10승까지 승리×30 + 보스 첫 격파×60 + 일일 미션 3개 올클리어 완료일×100 */
+var FINAL_REPLAY_DAILY_CAP=5,FINAL_REPLAY_COIN_RATE=0.2; /* 최종 보스(64스테이지) 반복 승리: 하루 5판까지 코인 20%·트로피 0, 초과 시 보상 없음 */
+var FAN_BONUS_UNIT=1000,FAN_BONUS_PER_UNIT=0.02,FAN_BONUS_MAX=0.30; /* 팬 1,000명당 연습 수익 +2%, 상한 +30%(15,000명에서 최대) */
+var RETIRE_MIN_STAGE=16,INHERIT_COIN_PER_STAGE=20; /* 은퇴 가능 최소 스테이지 인덱스: 17스테이지(아카데미 리그) 이상 · 계승 시작 코인 = 최고 스테이지(표시 번호)×20 */
 
 /* 한국 시간 기준 날짜 (일일 미션·출석·선택 카드 초기화 기준) */
 function kstNow(){return new Date(Date.now()+9*3600000)}
@@ -384,7 +388,8 @@ function newState(){
   return {
     nick:draft.nick.trim().normalize("NFC"),pos:pos,accent:draft.accent,
     age:17,coin:350,trophy:0,ticket:0,fans:32,stage:0,stats:stats,createdAt:Date.now(),lastOfflineAt:Date.now(),
-    cond:COND_MAX,condAt:Date.now(),seasonWins:0,seasonStages:0,seasonBoss:0,
+    cond:COND_MAX,condAt:Date.now(),seasonWins:0,seasonStages:0,seasonBoss:0,seasonDays:{},
+    champion:false,championAt:0,bestStage:0,finalReplay:{date:"",count:0},
     equip:{keyboard:0,mouse:0,headset:0,chair:0},
     wins:0,losses:0,inherit:0,abilityUses:0,lossStreak:0,title:"",frame:false,
     missions:{match:0,upgrade:0,choice:0},
@@ -396,7 +401,7 @@ function isBoss(st){return st%8===7}
 function equipBonus(){var b=0;EQUIP.forEach(function(e){b+=GRADE_BONUS[S.equip[e.id]]||0});return b}
 function power(){var t=equipBonus();STATS.forEach(function(s){t+=S.stats[s.id]});return t}
 function oppName(st){return OPP_A[(st*7+3)%OPP_A.length]+OPP_B[(st*11+5)%OPP_B.length]}
-function oppPower(st){return 58+st*13+(isBoss(st)?26:0)}
+function oppPower(st){return Math.round(58+st*13+0.2*st*st+(isBoss(st)?26+0.4*st:0))} /* v10: 후반 난이도 곡선 강화 (스테이지 제곱항 + 보스 추가항) */
 function fmt(n){return n.toLocaleString("ko-KR")}
 function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 /* ---------- 한글 조사 자동 판별 ----------
@@ -441,6 +446,71 @@ function matchupText(my,op){
   if(d===0)return "💡 전투력이 막상막하예요. 선공을 잡으면 유리해요!";
   if(d>=-14)return "💡 상대가 조금 강해요. 강화하면 승률이 올라가요!";
   return "💡 상대가 많이 강해요. 성장 탭에서 강화가 필요해요!";
+}
+
+/* ---------- 경기 전 예상 승률 (경량 시뮬레이션) ----------
+   실제 전투(battleTick·useAbility)와 같은 대매지·패시브·어빌리티 공식을 따라가는
+   간이 시뮬레이션 48판을 전용 시드 난수로 돌려 승률을 계산해요.
+   Math.random()은 건드리지 않고, 렌더 중에도 수 ms 안에 끝나요. */
+var WIN_EST_SIMS=48;
+function _estRng(seed){
+  var a=seed>>>0;
+  return function(){a=(a+0x6D2B79F5)>>>0;var t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};
+}
+function _simBattleWin(seed,st){
+  var rng=_estRng(seed);
+  var pid=S.pos.id,my=power(),op=oppPower(st),boss=isBoss(st),ratio=my/op;
+  var myHP=100,opHP=100,turn=0,shieldTurns=0,oppStun=false,atkBuff=false,abilityUsed=false;
+  var first=S.stats.reflex>=oppReflex(st);
+  var critChance=(pid==="dealer"?0.30:0.18)+aimCritBonus();
+  var dodge=reflexDodge(),bossBonus=boss?strategyBossBonus():0,slump=mentalSlumpBonus();
+  var playerHit=function(){
+    if(turn>=2&&!abilityUsed){ /* 어빌리티는 2턴 충전 후 자동 사용한다고 가정 */
+      abilityUsed=true;
+      if(pid==="dealer"){opHP=Math.max(0,opHP-Math.round(15+ratio*9))}
+      else if(pid==="tanker"){myHP=Math.min(100,myHP+Math.min(20,100-myHP));shieldTurns=2}
+      else if(pid==="support"){myHP=Math.min(100,myHP+Math.min(12,100-myHP));atkBuff=true}
+      else if(pid==="jungle"){opHP=Math.max(0,opHP-Math.round(11+ratio*6));oppStun=true}
+      else{var sd=Math.round(17+ratio*8);if(opHP<=35)sd=Math.round(sd*1.5);opHP=Math.max(0,opHP-sd)}
+      if(opHP<=0)return;
+    }
+    var dmg=Math.max(4,Math.round(ratio*12*(0.92+rng()*0.16)));
+    if(pid==="jungle"&&turn===1)dmg=Math.round(dmg*1.7);
+    if(pid==="sniper"&&opHP<=35)dmg=Math.round(dmg*1.5);
+    if(atkBuff)dmg=Math.round(dmg*1.4);
+    if(bossBonus>0)dmg=Math.round(dmg*(1+bossBonus));
+    if(slump>0)dmg=Math.round(dmg*(1+slump));
+    if(rng()<critChance)dmg=Math.round(dmg*(pid==="sniper"?2.2:1.7));
+    opHP=Math.max(0,opHP-dmg);
+  };
+  var oppHit=function(){
+    if(oppStun){oppStun=false;return}
+    if(dodge>0&&rng()<dodge)return;
+    var dmg=Math.max(3,Math.round((op/my)*11*(0.92+rng()*0.16)));
+    if(pid==="tanker")dmg=Math.max(2,Math.round(dmg*0.75));
+    if(shieldTurns>0){dmg=Math.max(1,Math.round(dmg*0.5));shieldTurns--}
+    myHP=Math.max(0,myHP-dmg);
+  };
+  while(turn<14&&opHP>0&&myHP>0){
+    turn++;
+    if(turn===1&&!first){oppHit();if(myHP>0)playerHit()}
+    else{playerHit();if(opHP>0)oppHit()}
+    if(opHP>0&&myHP>0&&pid==="support"&&myHP<100)myHP=Math.min(100,myHP+2);
+  }
+  return opHP<=0||myHP>opHP;
+}
+function estimateWinPct(st){
+  if(!S)return 0;
+  var stg=(st==null?S.stage:st);
+  var seedBase=(((stg+1)*2654435761)^(power()*40503)^((S.stats.reflex*97)+(S.stats.aim*89)+(S.stats.strategy*83)+(S.stats.mental*79)+(S.stats.hp*73)))>>>0;
+  var wins=0;
+  for(var i=0;i<WIN_EST_SIMS;i++)if(_simBattleWin((seedBase+i*1013904223)>>>0,stg))wins++;
+  return Math.max(1,Math.min(99,Math.round(wins/WIN_EST_SIMS*100)));
+}
+function winEstColor(p){return p>=70?"var(--mint)":p>=40?"var(--gold)":"var(--red)"}
+function winEstHTML(){
+  var p=estimateWinPct(S.stage),c=winEstColor(p);
+  return '<div id="win-est" class="win-est" style="color:'+c+';border-color:'+c+'" aria-label="예상 승률 약 '+p+'퍼센트">예상 승률 약 <b style="margin-left:3px">'+p+'%</b></div>';
 }
 
 /* ---------- 저장 · 불러오기 · 일일 초기화 ---------- */
@@ -595,7 +665,7 @@ function checkSeasonChange(){
     }
   }
   ui.seasonKey=key;
-  S.seasonWins=0;S.seasonStages=0;S.seasonBoss=0;
+  S.seasonWins=0;S.seasonStages=0;S.seasonBoss=0;S.seasonDays={};
   return true;
 }
 function loadGame(){
@@ -622,6 +692,11 @@ function loadGame(){
       S.seasonWins=Math.max(0,+S.seasonWins||0);
       S.seasonStages=Math.max(0,+S.seasonStages||0);
       S.seasonBoss=Math.max(0,+S.seasonBoss||0);
+      /* v10: 주간 시즌 일별 기록(하루 승리 상한) · 월드챔피언 엔딩/최종 보스 반복 보상 · 최고 스테이지 */
+      if(!S.seasonDays||typeof S.seasonDays!=="object"){S.seasonDays={};if(S.seasonWins>0)S.seasonDays[todayKey()]={wins:Math.min(SEASON_DAILY_WIN_CAP,S.seasonWins),boss:0,mission:0}}
+      S.champion=!!S.champion;S.championAt=+S.championAt||0;
+      S.bestStage=Math.max(0,Math.min(63,Math.max(+S.bestStage||0,+S.stage||0)));
+      if(!S.finalReplay||typeof S.finalReplay!=="object")S.finalReplay={date:"",count:0};
       draft.nick=S.nick;draft.pos=S.pos.id;draft.accent=S.accent;draft.stage=0;
       nickCheck={value:S.nick,status:"ok",reason:"local"};
       Object.keys(data.ui||{}).forEach(function(k){ui[k]=data.ui[k]});
@@ -739,10 +814,16 @@ function toast(msg){
   var t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);
   clearTimeout(ui.toastTimer);ui.toastTimer=setTimeout(function(){t.remove()},2600);
 }
+/* 팬 보너스: 팬 1,000명당 연습 수익 +2%, 상한 +30%(15,000명에서 최대) */
+function fanBonusRate(){return Math.min(FAN_BONUS_MAX,Math.floor(Math.max(0,S?S.fans||0:0)/FAN_BONUS_UNIT)*FAN_BONUS_PER_UNIT)}
+function fanBonusPct(){return Math.round(fanBonusRate()*100)}
 function offlineRatePerHour(){
-  var r=180+S.stage*10;
-  return S.pos.id==="jungle"?Math.round(r*1.2):r; /* 정글러 패시브: 연습 수익 +20% */
+  var r=120+S.stage*6; /* 기본 연습 수익(시간당) = 120 + 스테이지×6 */
+  if(S.pos.id==="jungle")r=Math.round(r*1.2); /* 정글러 패시브: 연습 수익 +20% */
+  return Math.round(r*(1+fanBonusRate())); /* 팬 보너스 곱적용 */
 }
+/* 광고 코인 보상 = 현재 스테이지 연습 수익(기본) 2시간 치 (1스테이지 240 · 32스테이지 612 · 64스테이지 996) */
+function adCoinReward(){return Math.round((120+S.stage*6)*2)}
 function offlineAmt(){
   if(!S)return 0;
   var hours=Math.min(offlineCapHours(),Math.max(0,(Date.now()-S.lastOfflineAt)/3600000));
@@ -757,7 +838,7 @@ function topbarHTML(){
   var lg=LEAGUES[leagueIdx()];
   return '<div class="topbar"><div class="avatar-mini'+(S.frame?" framed":"")+'">'+myImg()+'</div><div class="who">'
     +'<div class="nick">'+esc(S.nick)+' <span style="color:var(--sub);font-size:12px;font-weight:800">'+posIcon(S.pos)+' '+S.pos.name+' · '+S.age+'세</span>'+(S.title?' <span class="title-tag">👑 '+esc(S.title)+'</span>':"")+'</div>'
-    +'<div class="title">'+lg.title+' · 팬 '+fmt(S.fans)+'명</div></div>'+condChipHTML()+'</div>';
+    +'<div class="title">'+lg.title+' · 팬 '+fmt(S.fans)+'명 · 연습 수익 +'+fanBonusPct()+'%</div></div>'+condChipHTML()+'</div>';
 }
 function missionDot(){return missionList().some(function(m){return m.done&&!ui.missionsClaimed[m.id]})||!ui.choiceDone}
 function renderTabs(){
@@ -946,12 +1027,14 @@ function renderHome(){
    +'<div class="stage-hero floaty">'+myImg()
    +'<div class="hero-tag">'+lg.place+' · <b>'+lg.name+'</b></div>'
    +'<div class="hero-fans">💗 팬 '+fmt(S.fans)+'명</div></div>'
+   +'<p class="muted" id="fan-bonus-line" style="margin:-4px 2px 12px;text-align:right">💗 팬 '+fmt(S.fans)+'명 · 연습 수익 +'+fanBonusPct()+'% (1,000명당 +2% · 최대 +30%)</p>'
 
    +'<div class="card"><div class="grade-head">현재 리그 <span class="chip">'+lg.name+'</span>'
    +'<span style="margin-left:auto">'+posIcon(S.pos)+' '+S.pos.name+' · '+S.age+'세</span></div>'
    +'<div class="grade-big">등급: '+lg.title+'</div>'
    +'<div class="progress-row"><div class="progress-line"><div style="width:'+pct+'%"></div></div><span class="pct">'+pct+'%</span></div>'
    +'<p class="muted" style="margin:2px 0 14px">스테이지 '+(st+1)+' / 64 · 다음 승급까지 '+(8-(st%8))+'경기 · 전투력 <b style="color:var(--cyan)">'+power()+'</b></p>'
+   +(b?"":winEstHTML())
    +(b?'':(S.cond>0
      ?'<button class="big-btn" id="fight">'+(boss?"👑 보스전 도전하기":"바로 플레이 ▶")+' <span style="font-size:13px;opacity:.85">🔋 '+S.cond+'/'+COND_MAX+'</span></button>'
      :'<button class="big-btn" id="fight" disabled style="opacity:.55">🔋 다음 회복 <span class="cond-timer" data-cond-timer>'+condNextText()+'</span> 후 컨디션 +1</button>'
@@ -990,7 +1073,8 @@ function renderHome(){
    +'<div class="tiles">'
    +'<button class="tile '+(offlineReady?"ready":"")+'" id="tile-offline"><span class="tic3">🎁</span>'
    +'<div class="tt2">연습 수익</div><div class="td2">쌓인 코인 <b>🪙 <span id="offline-amt">'+fmt(offlineAmt())+'</span></b>'
-   +(offlineReady?" · 받기 가능!":" · 40코인부터 · 최대 "+offlineCapHours()+"시간")+'</div></button>'
+   +(offlineReady?" · 받기 가능!":" · 40코인부터 · 최대 "+offlineCapHours()+"시간")+'</div>'
+   +'<div class="td2" id="offline-rate">시간당 🪙 '+fmt(offlineRatePerHour())+' · 팬 보너스 +'+fanBonusPct()+'%</div></button>'
    +'<button class="tile" id="tile-attend"><span class="tic3">📅</span>'
    +'<div class="tt2">출석 보상 <span style="color:var(--gold)">'+((ui.attendDay-1)%14+1)+'일차</span></div><div class="td2">'
    +(attendClaimable()?"<b>"+rewardText(ATTEND[(ui.attendDay-1)%14])+"</b> · 수령 가능":"오늘 완료 ✓ · "+rewardText(ATTEND[(ui.attendDay-1)%14]))+'</div></button>'
@@ -1266,39 +1350,61 @@ function skipBattle(){
 }
 function finishBattle(win){
   var st=S.stage,boss=isBoss(st),prevLeague=leagueIdx(),prevTier=tierOf(rankScore());
+  var wasChampion=!!S.champion; /* 이미 월드챔피언(엔딩) 달성 이후인지 → 64스테이지 재도전 판정 */
+  var finalReplay=st===63&&wasChampion;
   ui.battle=null;S.missions.match++;
   if(win){
     S.wins++;S.lossStreak=0;
     syncCondition();S.cond=Math.min(COND_MAX,S.cond+1);if(S.cond>=COND_MAX)S.condAt=Date.now(); /* 이기면 건 컨디션을 돌려받아요 */
+    var srec=seasonDayRec();srec.wins=(srec.wins||0)+1; /* 주간 시즌: 하루 최대 10승까지만 점수 반영 (최종 보스 반복 승리도 포함) */
     S.seasonWins=(S.seasonWins||0)+1;
-    var coin=90+st*16+(boss?220:0),fansBase=14+st*4+(boss?90:0);
+    var coin=60+st*8+(boss?150:0),fansBase=14+st*4+(boss?90:0);
     var fans=S.pos.id==="support"?Math.round(fansBase*1.2):fansBase; /* 서포터 패시브: 팬 보상 +20% */
+    var trophyGain=boss?2:0;
+    var promoted=false,champion=false,finalFarmUsed=0,finalFarmBlocked=false;
+    if(finalReplay){
+      /* 엔딩 이후 최종 보스 재도전: 하루 5판까지 코인·팬 20%, 트로피 0 / 초과 시 보상 없음 */
+      var farm=finalReplayRec();
+      if(farm.count<FINAL_REPLAY_DAILY_CAP){
+        farm.count++;finalFarmUsed=farm.count;
+        coin=Math.round(coin*FINAL_REPLAY_COIN_RATE);fans=Math.round(fans*FINAL_REPLAY_COIN_RATE);trophyGain=0;
+      }else{coin=0;fans=0;trophyGain=0;finalFarmBlocked=true}
+    }
     S.coin+=coin;S.fans+=fans;
-    var trophyGain=boss?2:0;S.trophy+=trophyGain;
-    if(boss)S.seasonBoss=(S.seasonBoss||0)+1;
-    var promoted=false,champion=false;
-    if(st<63){S.stage++;S.seasonStages=(S.seasonStages||0)+1;promoted=leagueIdx()>prevLeague;if(promoted)S.age=Math.min(30,17+leagueIdx())}
-    else champion=true;
+    if(trophyGain)S.trophy+=trophyGain;
+    if(boss&&!finalReplay){ /* 첫 격파 보스만 시즌 점수 +60 (재도전 반복 격파는 제외) */
+      S.seasonBoss=(S.seasonBoss||0)+1;srec.boss=(srec.boss||0)+1;
+    }
+    if(st<63){S.stage++;S.seasonStages=(S.seasonStages||0)+1;S.bestStage=Math.max(S.bestStage||0,S.stage);promoted=leagueIdx()>prevLeague;if(promoted)S.age=Math.min(30,17+leagueIdx())}
+    else if(!wasChampion){champion=true;S.champion=true;S.championAt=Date.now()}
     if(promoted){
       var lg=LEAGUES[leagueIdx()];
       S.career.unshift({t:lg.title+" 승급!",d:lg.name+"에 진출했다. 유니폼도, 상대도 한 단계 위로.",chip:"승급"});
       ui.choiceDone=false;ui.choiceIdx++;
     }
     var newTier=tierOf(rankScore()),tierUp=newTier!==prevTier;
-    if(champion)S.career.unshift({t:"월드챔피언 달성!",d:"PC방에서 시작해 세계 정상에 올랐다. 커리어 탭에서 명예의 전당에 등록할 수 있다.",chip:"챔피언"});
-    if(boss&&!champion)S.career.unshift({t:oppName(st)+" 격파",d:LEAGUES[prevLeague].name+" 보스전을 이겼다. 트로피 +2",chip:"보스전"});
+    if(champion)S.career.unshift({t:"월드챔피언 달성!",d:"PC방에서 시작해 세계 정상에 올랐다. 커리어 탭에서 명예의 전당에 등록할 수 있다.",chip:"챔피언"}); /* 첫 엔딩 달성 단 1회만 (wasChampion 가드) */
+    if(boss&&!champion&&!finalReplay)S.career.unshift({t:oppName(st)+" 격파",d:LEAGUES[prevLeague].name+" 보스전을 이겼다. 트로피 +2",chip:"보스전"});
     if(ui.rankJoined)Platform.submitScore(rankScore());
     Platform.haptic();Platform.log("battle_win",{stage:st,boss:boss});
     render(true); /* 경기 결과 모달을 띄우기 전에는 항상 맨 위로 */
     var beaten=oppName(st);
     var banner="";
     if(champion)banner+='<div class="announce gold">🏆 월드챔피언</div>';
-    if(boss&&!champion)banner+='<div class="announce gold">👑 보스전 승리</div>';
+    if(finalReplay)banner+='<div class="announce gold">👑 월드챔피언 재도전</div>';
+    if(boss&&!champion&&!finalReplay)banner+='<div class="announce gold">👑 보스전 승리</div>';
     if(promoted)banner+='<div class="announce">🎉 '+LEAGUES[leagueIdx()].name+' 승급</div>';
-    showModal('<div class="mchar">'+myImg("",champion?8:leagueIdx(),"승리한 내 선수")+'</div>'
+    var rewardLine;
+    if(finalReplay){
+      if(finalFarmBlocked)rewardLine='<b style="color:var(--gold)">오늘 최종 보스 반복 승리 보상 '+FINAL_REPLAY_DAILY_CAP+'판을 모두 받았어요.</b><br>내일 자정(한국 시간) 이후 다시 보상을 받을 수 있어요 · 이번 판은 코인·트로피 보상이 없어요 · 🔋 컨디션 반환 ('+S.cond+'/'+COND_MAX+')';
+      else rewardLine='🪙 +'+fmt(coin)+' 코인 · 팬 +'+fmt(fans)+'명 · 🏆 트로피 0 · 🔋 컨디션 반환 ('+S.cond+'/'+COND_MAX+')<br><span style="color:var(--gold);font-weight:800">👑 최종 보스 반복 승리 보상 (오늘 '+finalFarmUsed+'/'+FINAL_REPLAY_DAILY_CAP+'판) — 반복 승리는 코인 20%·트로피 0</span>';
+    }else{
+      rewardLine='🪙 +'+fmt(coin)+' 코인 · 팬 +'+fmt(fans)+'명'+(trophyGain?' · 🏆 트로피 +'+trophyGain:'')+' · 🔋 컨디션 반환 ('+S.cond+'/'+COND_MAX+')';
+    }
+    showModal('<div class="mchar">'+myImg("",(champion||finalReplay)?8:leagueIdx(),"승리한 내 선수")+'</div>'
       +banner
-      +'<h3>'+(champion?"🏆 월드챔피언!":promoted?"🎉 "+LEAGUES[leagueIdx()].title+" 승급!":boss?"👑 보스전 승리!":"🎉 승리!")+'</h3>'
-      +'<p class="muted">'+esc(beaten)+josa(beaten,"을","를")+' 꺾었어요.<br>🪙 +'+fmt(coin)+' 코인 · 팬 +'+fmt(fans)+'명'+(trophyGain?" · 🏆 트로피 +"+trophyGain:"")+' · 🔋 컨디션 반환 ('+S.cond+'/'+COND_MAX+')'
+      +'<h3>'+(champion?"🏆 월드챔피언!":finalReplay?"👑 재도전 승리!":promoted?"🎉 "+LEAGUES[leagueIdx()].title+" 승급!":boss?"👑 보스전 승리!":"🎉 승리!")+'</h3>'
+      +'<p class="muted">'+esc(beaten)+josa(beaten,"을","를")+' 꺾었어요.<br>'+rewardLine
       +(promoted?"<br>캐릭터가 <b style='color:var(--cyan)'>"+LEAGUES[leagueIdx()].title+"</b> 모습으로 성장했어요! 새 선택 카드도 열렸어요 🃏":"")
       +(S.pos.id==="support"?"<br>💚 응원 버프 패시브로 팬 보상이 20% 늘었어요":"")
       +(tierUp?"<br>🏅 랭킹 티어 승급! <b style='color:"+newTier.color+"'>"+tierSym(newTier,"inline")+" "+newTier.name+" 티어</b> · "+fmt(rankScore())+"점":"")+'</p>'
@@ -1307,7 +1413,7 @@ function finishBattle(win){
     document.getElementById("m-close").onclick=function(){closeModal();render()};
   }else{
     S.losses++;S.lossStreak=(S.lossStreak||0)+1;
-    var consolation=Math.round((35+st*5)*(S.pos.id==="tanker"?1.5:1)); /* 탱커 패시브: 위로금 +50% */
+    var consolation=Math.round((15+st*2)*(S.pos.id==="tanker"?1.5:1)); /* 탱커 패시브: 위로금 +50% */
     S.coin+=consolation;
     render(true); /* 경기 결과 모달을 띄우기 전에는 항상 맨 위로 */
     showModal('<div class="big-ic">'+DEFEAT_SVG+'</div><h3>아쉽게 패배…</h3>'
@@ -1347,13 +1453,15 @@ function finishBattle(win){
 }
 
 /* ---------- growth ---------- */
-function statCost(id){return 60+S.stats[id]*7}
+function statCost(id){var v=S.stats[id];return Math.round(40+v*3+0.25*v*v)}
 function equipCost(e){var lv=S.equip[e.id];return lv>=GRADE_NAMES.length-1?null:EQUIP_COSTS[lv]}
+function equipTrophyCost(e){var lv=S.equip[e.id];return lv>=GRADE_NAMES.length-1?0:(EQUIP_TROPHY_COSTS[lv]||0)}
 function renderGrowth(){
   var html=topbarHTML()
    +'<div class="stage-hero">'+myImg()
    +'<div class="hero-tag">성장 '+(leagueIdx()+1)+'단계 · <b>'+LEAGUES[leagueIdx()].title+'</b></div>'
    +'<div class="hero-fans">⚔️ 전투력 '+power()+'</div></div>'
+   +'<p class="muted" id="fan-bonus-line" style="margin:-4px 2px 12px;text-align:right">💗 팬 '+fmt(S.fans)+'명 · 연습 수익 +'+fanBonusPct()+'% (1,000명당 +2% · 최대 +30%)</p>'
    +'<h2 class="sec" style="margin-top:4px">'+posIcon(S.pos)+' '+S.pos.name+' <span class="cyan">포지션 스킬</span></h2>'
    +'<div class="card">'+skillRowsHTML(S.pos)
    +'<p class="muted" style="margin:10px 0 0">어빌리티는 경기 중 2턴 충전 후 경기당 1회 사용할 수 있어요. 지금까지 '+(S.abilityUses||0)+'회 사용했어요.</p></div>'
@@ -1367,18 +1475,20 @@ function renderGrowth(){
     }).join("")+'</div>'
    +'<div class="equip-grid">'
    +EQUIP.map(function(e){
-      var lv=S.equip[e.id],cost=equipCost(e),max=lv>=GRADE_NAMES.length-1;
+      var lv=S.equip[e.id],cost=equipCost(e),tcost=equipTrophyCost(e),max=lv>=GRADE_NAMES.length-1;
+      var lackCoin=!max&&S.coin<cost,lackTrophy=!max&&S.trophy<tcost,dis=max||lackCoin||lackTrophy;
+      var miss=[];if(lackCoin)miss.push("코인 부족");if(lackTrophy)miss.push("트로피 "+tcost+"개 부족");
       var pips="";for(var i=0;i<GRADE_NAMES.length;i++)pips+='<i'+(i<=lv?' style="background:'+GRADE_COLORS[lv]+'"':"")+'></i>';
-      return '<button class="equip" data-equip="'+e.id+'" style="border-color:'+GRADE_COLORS[lv]
+      return '<button class="equip" data-equip="'+e.id+'" data-trophy-cost="'+tcost+'" aria-label="'+GRADE_NAMES[lv]+' '+e.name+' 업그레이드" style="border-color:'+GRADE_COLORS[lv]
         +(lv>=4?';box-shadow:0 0 16px '+GRADE_COLORS[lv]+'55':"")
-        +(cost===null||S.coin<cost?';opacity:.55':"")+'"'+(cost===null||S.coin<cost?" disabled":"")+'>'
+        +(dis?';opacity:.55':"")+'"'+(dis?" disabled":"")+'>'
         +'<span class="chip" style="background:'+GRADE_COLORS[lv]+';color:#0a1030">'+GRADE_NAMES[lv]+' · '+(lv+1)+'/'+GRADE_NAMES.length+'단계</span>'
         +'<div class="eic" style="margin-top:8px">'+e.icon+'</div><div class="en">'+e.grades[lv]+'</div>'
         +'<div class="eg" style="color:'+GRADE_COLORS[lv]+'">전투력 +'+GRADE_BONUS[lv]+(max?"":" → +"+GRADE_BONUS[lv+1])+'</div>'
         +'<div class="gpips">'+pips+'</div>'
-        +'<div class="ec">'+(cost===null?"최고 등급 달성 🏆":GRADE_NAMES[lv+1]+' 업그레이드 <b>🪙 '+fmt(cost)+'</b>')+'</div></button>';
+        +'<div class="ec">'+(cost===null?"최고 등급 달성 🏆":GRADE_NAMES[lv+1]+' 업그레이드 <b>🪙 '+fmt(cost)+'</b>'+(tcost?' · <b>🏆 '+tcost+'개</b>':"")+(dis?'<div class="ec-miss" style="color:var(--red);font-size:11px;margin-top:3px">'+miss.join(" · ")+'</div>':""))+'</div></button>';
     }).join("")+'</div>'
-   +'<p class="muted" style="margin-top:12px">코인이 부족하면 홈에서 경기를 돌리거나 연습 수익을 받아보세요. 자리가 비어 있는 동안에도 연습 수익이 쌓여요.</p>';
+   +'<p class="muted" style="margin-top:12px">코인이 부족하면 홈에서 경기를 돌리거나 연습 수익을 받아보세요. 자리가 비어 있는 동안에도 연습 수익이 쌓여요. 초월 승급에는 🏆 트로피 1개, 불멸 2개, 월드챔피언 3개가 함께 들어요.</p>';
   app.innerHTML=html;
   app.querySelectorAll("[data-up]").forEach(function(b){b.onclick=function(){
     var id=b.dataset.up,cost=statCost(id);
@@ -1387,11 +1497,11 @@ function renderGrowth(){
     render();toast("📈 "+STATS.filter(function(s){return s.id===id})[0].name+" +2 (전투력 "+power()+")");
   }});
   app.querySelectorAll("[data-equip]").forEach(function(b){b.onclick=function(){
-    var e=EQUIP.filter(function(x){return x.id===b.dataset.equip})[0],cost=equipCost(e);
-    if(cost===null||S.coin<cost)return;
+    var e=EQUIP.filter(function(x){return x.id===b.dataset.equip})[0],cost=equipCost(e),tcost=equipTrophyCost(e);
+    if(cost===null||S.coin<cost||S.trophy<tcost)return;
     var gain=GRADE_BONUS[S.equip[e.id]+1]-GRADE_BONUS[S.equip[e.id]];
-    S.coin-=cost;S.equip[e.id]++;S.missions.upgrade++;
-    render();toast(e.icon+" "+e.grades[S.equip[e.id]]+" 장착! "+GRADE_NAMES[S.equip[e.id]]+" 등급 · 전투력 +"+gain);
+    S.coin-=cost;if(tcost)S.trophy-=tcost;S.equip[e.id]++;S.missions.upgrade++;
+    render();toast(e.icon+" "+e.grades[S.equip[e.id]]+" 장착! "+GRADE_NAMES[S.equip[e.id]]+" 등급 · 전투력 +"+gain+(tcost?" · 🏆 -"+tcost:""));
   }});
 }
 
@@ -1406,7 +1516,9 @@ function renderLeague(){
    +'<div style="margin:10px 0"><span class="chip">스테이지 '+(st+1)+' / 64</span> '
    +'<span class="chip purple">보스까지 '+(bossStage-st)+'경기</span></div>'
    +'<p class="muted" style="margin:0 0 14px">다음 상대 <b style="color:var(--txt)">'+oppName(st)+'</b> · 전투력 '+oppPower(st)
-   +' · 승리 보상 🪙 '+fmt(90+st*16+(isBoss(st)?220:0))+(isBoss(st)?" · 🏆 트로피 +2":"")+'</p>'
+   +' · 승리 보상 🪙 '+fmt(60+st*8+(isBoss(st)?150:0))+(isBoss(st)?" · 🏆 트로피 +2":"")+'</p>'
+   +(st===63&&S.champion?'<p class="muted" style="margin:0 0 12px">👑 최종 보스 재도전 · 오늘 반복 승리 보상 '+(S.finalReplay&&S.finalReplay.date===todayKey()?S.finalReplay.count:0)+'/'+FINAL_REPLAY_DAILY_CAP+'판 (반복 승리는 코인 20%·트로피 0)</p>':"")
+   +winEstHTML()
    +(S.cond>0
      ?'<button class="big-btn pink" id="go-fight">참가하기 <span style="font-size:13px;opacity:.85">🔋 '+S.cond+'/'+COND_MAX+'</span></button>'
      :'<button class="big-btn pink" id="go-fight" disabled style="opacity:.55">🔋 다음 회복 <span class="cond-timer" data-cond-timer>'+condNextText()+'</span> 후 컨디션 +1</button>'
@@ -1471,10 +1583,38 @@ var RANK_REWARDS_PREVIEW=[
  {label:"상위 30%",coin:350,trophy:2,extra:"골드 프레임"}
 ];
 var RANK_REWARD_SOON_BADGE="전체 순위 리더보드(토스 게임센터) 연동 후 오픈 예정";
-/* 주간 시즌 점수: 이번 주 시즌 활동(시즌 승리·시즌 스테이지 진행·시즌 보스 격파)만으로 계산하고
+/* 주간 시즌 점수 (진행 속도 → 꾸준함 기준, v10)
+   기본 300 + 하루 최대 10승까지 승리×30 + 보스 첫 격파×60 + 일일 미션 3개 올클리어 완료일×100.
+   일별 기록(S.seasonDays[YYYY-MM-DD])으로 합산해 하루 승리 상한이 적용되고,
    매주 월요일 00:00 KST에 새 시즌으로 초기화돼요. 통산 기록·스테이지·장비·계승 포인트는 유지돼요. */
+function seasonDayRec(key){
+  if(!S.seasonDays||typeof S.seasonDays!=="object")S.seasonDays={};
+  var k=key||todayKey();
+  if(!S.seasonDays[k])S.seasonDays[k]={wins:0,boss:0,mission:0};
+  return S.seasonDays[k];
+}
+function seasonTally(){
+  var wins=0,rawWins=0,boss=0,missionDays=0;
+  if(S&&S.seasonDays){
+    Object.keys(S.seasonDays).forEach(function(k){
+      var r=S.seasonDays[k]||{};
+      rawWins+=(+r.wins||0);
+      wins+=Math.min(SEASON_DAILY_WIN_CAP,+r.wins||0);
+      boss+=(+r.boss||0);
+      if(r.mission)missionDays++;
+    });
+  }
+  return {wins:wins,rawWins:rawWins,boss:boss,missionDays:missionDays};
+}
 function rankScore(){
-  return SEASON_BASE+(S.seasonWins||0)*SEASON_WIN_PTS+(S.seasonStages||0)*SEASON_STAGE_PTS+(S.seasonBoss||0)*SEASON_BOSS_PTS;
+  var t=seasonTally();
+  return SEASON_BASE+t.wins*SEASON_WIN_PTS+t.boss*SEASON_BOSS_PTS+t.missionDays*SEASON_MISSION_PTS;
+}
+/* 최종 보스 반복 승리 보상 일일 기록 (KST 날짜가 바뀌면 자동 초기화) */
+function finalReplayRec(){
+  if(!S.finalReplay||typeof S.finalReplay!=="object")S.finalReplay={date:"",count:0};
+  if(S.finalReplay.date!==todayKey())S.finalReplay={date:todayKey(),count:0};
+  return S.finalReplay;
 }
 function tierOf(score){
   for(var i=0;i<TIERS.length;i++)if(score>=TIERS[i].min)return TIERS[i];
@@ -1512,14 +1652,16 @@ function tierBadgeHTML(score){
   return '<span class="tier-badge" style="color:'+t.color+';border-color:'+t.color+';background:rgba(255,255,255,.04)">'+tierSym(t,"badge-sym")+'<span>'+t.name+" 티어</span></span>";
 }
 function showScoreInfo(){
-  var sw=S.seasonWins||0,ss=S.seasonStages||0,sb=S.seasonBoss||0;
+  var t=seasonTally(),todayRec=(S.seasonDays&&S.seasonDays[todayKey()])||{wins:0,boss:0,mission:0};
+  var todayWins=Math.min(SEASON_DAILY_WIN_CAP,+todayRec.wins||0);
   showModal('<div class="big-ic">🧮</div><h3>주간 시즌 점수 계산</h3>'
-    +'<p class="muted" style="text-align:left">시즌 점수는 <b>이번 주 시즌 활동</b>만으로 계산해요.<br><br>'
+    +'<p class="muted" style="text-align:left">시즌 점수는 <b>이번 주 시즌 활동</b>만으로 계산해요. 빠른 진행보다 꾸준함 기준이에요.<br><br>'
     +'· <b>기본 '+fmt(SEASON_BASE)+'점</b><br>'
-    +'· 시즌 승리 × '+SEASON_WIN_PTS+' <span style="color:var(--sub)">(이번 시즌 '+fmt(sw)+'승 → '+fmt(sw*SEASON_WIN_PTS)+'점)</span><br>'
-    +'· 시즌 스테이지 진행 × '+SEASON_STAGE_PTS+' <span style="color:var(--sub)">(이번 시즌 '+fmt(ss)+'개 → '+fmt(ss*SEASON_STAGE_PTS)+'점)</span><br>'
-    +'· 시즌 보스 격파 × '+SEASON_BOSS_PTS+' <span style="color:var(--sub)">(이번 시즌 '+fmt(sb)+'회 → '+fmt(sb*SEASON_BOSS_PTS)+'점)</span><br><br>'
-    +'합계 <b style="color:var(--gold)">'+fmt(rankScore())+'점</b> — 통산 승리·스테이지·장비·계승 포인트는 그대로 남지만 시즌 점수에는 들어가지 않아요.<br>'
+    +'· 승리 × '+SEASON_WIN_PTS+' <span style="color:var(--sub)">(하루 최대 '+SEASON_DAILY_WIN_CAP+'승까지만 합산 · 이번 주 '+fmt(t.wins)+'승 반영 → '+fmt(t.wins*SEASON_WIN_PTS)+'점)</span><br>'
+    +'· 보스 첫 격파 × '+SEASON_BOSS_PTS+' <span style="color:var(--sub)">(이번 주 '+fmt(t.boss)+'회 → '+fmt(t.boss*SEASON_BOSS_PTS)+'점)</span><br>'
+    +'· 일일 미션 3개 올클리어 × '+SEASON_MISSION_PTS+' <span style="color:var(--sub)">(이번 주 '+fmt(t.missionDays)+'일 → '+fmt(t.missionDays*SEASON_MISSION_PTS)+'점)</span><br><br>'
+    +'합계 <b style="color:var(--gold)">'+fmt(rankScore())+'점</b> · 오늘 승리 점수 반영 '+todayWins+'/'+SEASON_DAILY_WIN_CAP+'승'+(todayRec.mission?' · 오늘 미션 올클리어 ✓':'')+'<br>'
+    +'최종 보스 반복 승리도 하루 '+SEASON_DAILY_WIN_CAP+'승 안에 포함되고, 스테이지 진행이나 휴식은 점수에 들어가지 않아요.<br>'
     +'시즌 점수와 시즌 티어는 매주 월요일 00:00(한국 시간)에 초기화되고, 지난 시즌 티어 보상이 선물함에 자동으로 들어와요.</p>'
     +'<button class="big-btn" id="m-close">확인</button>');
   document.getElementById("m-close").onclick=closeModal;
@@ -1559,7 +1701,7 @@ function showRewardInfo(){
   document.getElementById("m-close").onclick=closeModal;
 }
 function renderRanking(){
-  var score=rankScore(),tier=tierOf(score),nt=nextTier(score);
+  var score=rankScore(),tier=tierOf(score),nt=nextTier(score),tally=seasonTally();
   var html=topbarHTML()
    +'<div class="rank-head"><h2>랭킹</h2><button class="score-link" id="score-info">점수 계산</button></div>'
    +'<div class="rank-subtabs">'
@@ -1573,7 +1715,7 @@ function renderRanking(){
       +'<div class="mr-mid"><b style="font-size:17px">'+esc(S.nick)+"</b> "+tierBadgeHTML(score)
       +'<div class="muted" style="margin-top:5px">현재 점수 <b style="color:var(--gold)">'+fmt(score)+"점</b></div></div></div>"
       +'<div class="progress-row"><div class="progress-line"><div style="width:'+prog+'%"></div></div><span class="pct">'+prog+"%</span></div>"
-      +'<p class="muted" style="margin:2px 0 0">'+(nt?"다음 티어 <b style='color:"+nt.color+"'>"+tierSym(nt,"inline")+" "+nt.name+"</b>까지 "+fmt(nt.min-score)+"점 남았어요. 경기 승리와 승급이 가장 빠른 길이에요."
+      +'<p class="muted" style="margin:2px 0 0">'+(nt?"다음 티어 <b style='color:"+nt.color+"'>"+tierSym(nt,"inline")+" "+nt.name+"</b>까지 "+fmt(nt.min-score)+"점 남았어요. 매일 승리(하루 최대 "+SEASON_DAILY_WIN_CAP+"승)와 일일 미션 올클리어로 점수를 모아보세요."
         :"최고 티어에 도달했어요. 시즌 1위를 노려보세요!")+"</p></div>"
       +'<h2 class="sec">티어 <span class="cyan">사다리</span></h2><div class="card">'
       +TIERS.map(function(t,i){
@@ -1587,7 +1729,7 @@ function renderRanking(){
       }).join("")+"</div>"
       +'<p class="muted">매주 월요일 00:00(한국 시간)에 시즌 점수와 티어가 초기화되고, 지난 시즌 티어 보상이 선물함에 지급돼요.</p>';
   }else if(ui.rankTab==="hall"){
-    html+='<p class="muted" style="margin:0 2px 12px">은퇴한 선수의 기록이 여기에 남아요. 새 선수는 계승 포인트만큼 강하게 시작해요.</p>';
+    html+='<p class="muted" style="margin:0 2px 12px">은퇴한 선수의 기록이 여기에 남아요. 새 선수는 계승 포인트와 최고 스테이지 기준 시작 코인 보너스로 강하게 시작해요.</p>';
     if(ui.hall.length){
       html+='<div class="card">'+ui.hall.map(function(h){
         return '<div class="reward-row"><div style="font-size:24px">👑</div>'
@@ -1612,7 +1754,7 @@ function renderRanking(){
       +'<div class="mr-mid"><b style="font-size:16.5px">'+esc(S.nick)+"</b> "+tierBadgeHTML(score)
       +(ui.rankJoined
         ?'<div style="margin-top:5px;font-weight:900">주간 시즌 점수 <span style="color:var(--gold);font-size:18px">'+fmt(score)+'점</span></div>'
-          +'<div class="muted" style="margin-top:2px">이번 시즌 '+fmt(S.seasonWins||0)+'승 · '+fmt(S.seasonStages||0)+'스테이지 · 보스 '+fmt(S.seasonBoss||0)+'회'
+          +'<div class="muted" style="margin-top:2px">이번 시즌 '+fmt(tally.wins)+'승 반영(하루 최대 '+SEASON_DAILY_WIN_CAP+'승) · 보스 '+fmt(tally.boss)+'회 · 미션 올클리어 '+fmt(tally.missionDays)+'일'
           +(nt?"<br>"+nt.name+" 티어까지 "+fmt(nt.min-score)+"점 남았어요":"")+"</div>"
         :'<div class="muted" style="margin-top:5px">랭킹 참여가 꺼져 있어 점수가 리더보드에 제출되지 않아요.<br>아래에서 켜면 바로 제출되고, 주간 티어 보상은 참여 여부와 관계없이 지급돼요.</div>')
       +"</div></div>"
@@ -1678,7 +1820,7 @@ function renderMission(){
           :'<button class="small-btn" data-mission="'+m.id+'" '+(m.done?"":"disabled style=background:var(--panel2);color:var(--sub)")+'>받기</button>')
         +'</div>';
     }).join("")
-   +'<p class="muted" style="margin:12px 0 0">'+(allDone?"🎉 오늘 미션 전부 완료! 내일 새 미션이 열려요.":"미션 3개를 전부 끝내면 트로피 +1을 받아요.")+'</p></div>'
+   +'<p class="muted" style="margin:12px 0 0">'+(allDone?"🎉 오늘 미션 전부 완료! 내일 새 미션이 열려요.":("미션 3개를 전부 끝내면 트로피 +1과 주간 시즌 점수 +"+SEASON_MISSION_PTS+" (하루 1회)를 받아요."))+'</p></div>'
    +'<h2 class="sec">📅 출석 <span class="cyan">(14일 주기 · 놓쳐도 이어져요)</span></h2><div class="card">'
    +'<div style="display:flex;align-items:center;gap:12px"><span style="font-size:30px">📅</span>'
    +'<div style="flex:1"><b>'+ui.attendDay+'일차 출석 선물</b>'
@@ -1694,7 +1836,12 @@ function renderMission(){
     var m=ms.filter(function(x){return x.id===b.dataset.mission})[0];
     if(!m.done||ui.missionsClaimed[m.id])return;
     ui.missionsClaimed[m.id]=true;S.coin+=m.reward;
-    if(ms.every(function(x){return ui.missionsClaimed[x.id]})){S.trophy+=1;toast("🏆 미션 전부 완료! 트로피 +1")}
+    if(ms.every(function(x){return ui.missionsClaimed[x.id]})){
+      S.trophy+=1;
+      var mrec=seasonDayRec();
+      if(!mrec.mission){mrec.mission=1;toast("🏆 미션 전부 완료! 트로피 +1 · 주간 시즌 점수 +"+SEASON_MISSION_PTS)}
+      else toast("🏆 미션 전부 완료! 트로피 +1");
+    }
     else toast("🪙 미션 보상 +"+m.reward+" 코인");
     render();
   }});
@@ -1703,12 +1850,16 @@ function renderMission(){
 }
 
 /* ---------- career ---------- */
+function retirePoints(){return Math.floor(power()/10)+(S.trophy||0)*2}
+function inheritTotal(){return Math.max(+S.inherit||0,retirePoints())}
+function inheritCoinBonus(){return (Math.max(0,S.bestStage||0)+1)*INHERIT_COIN_PER_STAGE}
 function renderCareer(){
-  var lg=LEAGUES[leagueIdx()];
+  var lg=LEAGUES[leagueIdx()],canRetire=S.stage>=RETIRE_MIN_STAGE;
   var html=topbarHTML()
    +'<div class="stage-hero">'+myImg()
    +'<div class="hero-tag"><b>'+esc(S.nick)+'</b> · '+lg.title+'</div>'
    +'<div class="hero-fans">💗 팬 '+fmt(S.fans)+'명</div></div>'
+   +'<p class="muted" id="fan-bonus-line" style="margin:-4px 2px 12px;text-align:right">💗 팬 '+fmt(S.fans)+'명 · 연습 수익 +'+fanBonusPct()+'% (1,000명당 +2% · 최대 +30%)</p>'
    +'<div class="card"><div class="kv"><span>포지션</span><b>'+posIcon(S.pos)+" "+S.pos.name+'</b></div>'
    +'<div class="kv"><span>시작 보너스</span><b>'+bonusText(S.pos)+'</b></div>'
    +'<div class="kv"><span>기본 패시브</span><b>'+S.pos.passive.icon+" "+S.pos.passive.name+'</b></div>'
@@ -1720,6 +1871,7 @@ function renderCareer(){
    +'<div class="kv"><span>현재 리그</span><b>'+lg.name+' (스테이지 '+(S.stage+1)+'/64)</b></div>'
    +'<div class="kv"><span>전적</span><b>'+S.wins+'승 '+S.losses+'패</b></div>'
    +'<div class="kv"><span>전투력</span><b>'+power()+'</b></div>'
+   +'<div class="kv"><span>최고 스테이지</span><b>'+(Math.max(0,S.bestStage||0)+1)+'스테이지</b></div>'
    +'<div class="kv"><span>계승 포인트</span><b>'+S.inherit+'점</b></div></div>'
    +'<button class="big-btn purple" id="share">📣 커리어 카드 공유하기</button>'
    +'<h2 class="sec">경력 <span class="cyan">타임라인</span></h2><div class="card"><div class="timeline">'
@@ -1730,8 +1882,9 @@ function renderCareer(){
     }).join("")
    +'</div></div>'
    +'<h2 class="sec">🌅 은퇴와 <span class="cyan">새 시즌</span></h2><div class="card">'
-   +'<p class="muted" style="margin-top:0">은퇴하면 명예의 전당에 기록이 남고, 새 선수는 계승 포인트만큼 강하게 시작해요. 강제 은퇴는 없어요 — 원할 때만.</p>'
-   +'<button class="ghost-btn" id="retire">은퇴하고 새 선수 시작하기</button>'
+   +'<p class="muted" style="margin-top:0">은퇴하면 명예의 전당에 기록이 남고, 새 선수는 계승 포인트와 최고 스테이지 기준 시작 코인 보너스를 갖고 시작해요. 강제 은퇴는 없어요 — 원할 때만.</p>'
+   +(canRetire?'':'<p class="muted" style="margin:0 0 9px;color:var(--gold);font-weight:800">🔒 17스테이지(아카데미 리그) 이상 달성 시 은퇴 가능</p>')
+   +'<button class="ghost-btn" id="retire"'+(canRetire?'':' disabled style="opacity:.5"')+'>은퇴하고 새 선수 시작하기</button>'
    +'<div style="height:9px"></div><button class="ghost-btn" id="reset" style="color:var(--red)">게임 데이터 초기화</button></div>';
   app.innerHTML=html;
   document.getElementById("share").onclick=function(){
@@ -1747,10 +1900,11 @@ function renderCareer(){
     }else copyText(text,"📋 커리어 카드 문구를 복사했어요");
   };
   document.getElementById("retire").onclick=function(){
-    var inherit=S.inherit+Math.floor(power()/10)+S.trophy*2;
+    if(S.stage<RETIRE_MIN_STAGE){toast("🔒 17스테이지(아카데미 리그) 이상 달성 시 은퇴 가능");return}
+    var inherit=inheritTotal(),bonusCoin=inheritCoinBonus(),bestNum=Math.max(0,S.bestStage||0)+1;
     showModal('<div class="mchar">'+myImg("",8,"레전드 단계 캐릭터")+'</div>'
       +'<h3>명예의 전당에 등록할까요?</h3>'
-      +'<p class="muted">'+esc(S.nick)+' 선수의 기록이 남고, 새 선수는 계승 <b style="color:var(--gold)">'+inherit+'점</b>만큼 코인을 더 갖고 시작해요.</p>'
+      +'<p class="muted">'+esc(S.nick)+' 선수의 기록이 남고, 새 선수는 계승 <b style="color:var(--gold)">'+inherit+'점</b>과 최고 스테이지('+bestNum+'스테이지) 기준 시작 코인 <b style="color:var(--gold)">🪙 '+fmt(bonusCoin)+'</b>을 더 갖고 시작해요.</p>'
       +'<button class="big-btn" id="m-yes">은퇴하고 새 시즌 시작</button>'
       +'<div style="height:9px"></div><button class="ghost-btn" id="m-close">아직 현역이에요</button>');
     document.getElementById("m-close").onclick=closeModal;
@@ -1758,10 +1912,10 @@ function renderCareer(){
       closeModal();
       var oldNick=S.nick,keepCond=S.cond,keepCondAt=S.condAt;
       ui.hall.unshift({name:oldNick,score:rankScore(),league:LEAGUES[leagueIdx()].name,wins:S.wins,date:todayKey()});
-      S=newState();S.inherit=inherit;S.coin+=inherit*10;
+      S=newState();S.inherit=inherit;S.coin+=bonusCoin;
       /* 은퇴해도 계정 단위 컨디션·회복 타이머는 유지해요 (게임 데이터 초기화 때만 리셋) */
       S.cond=keepCond;S.condAt=keepCondAt;
-      S.career.unshift({t:"전설의 뒤를 잇다",d:"명예의 전당의 "+oldNick+" 선수를 보고 자란 새 유망주가 데뷔했다. 계승 "+inherit+"점 적용.",chip:"새 시즌"});
+      S.career.unshift({t:"전설의 뒤를 잇다",d:"명예의 전당의 "+oldNick+" 선수를 보고 자란 새 유망주가 데뷔했다. 계승 "+inherit+"점 · 시작 코인 +"+fmt(bonusCoin)+" 적용.",chip:"새 시즌"});
       ui.choiceDone=false;ui.adChoiceUsed=false;ui.missionsClaimed={};ui.dealsBought={};
       ui.tab="home";render();toast("🌟 새 시즌 시작! 계승 보너스 적용됐어요");
     };
@@ -1812,7 +1966,7 @@ var DEALS=[
 var SHOP=[
  {id:"shop-coin",ic:"🪙",t:"코인 400",d:"리롤권 5장과 교환",costTicket:5,reward:{coin:400}},
  {id:"shop-fans",ic:"💗",t:"팬 300명",d:"리롤권 10장과 교환",costTicket:10,reward:{fans:300}},
- {id:"shop-trophy",ic:"🏆",t:"트로피 1개",d:"리롤권 20장과 교환",costTicket:20,reward:{trophy:1}}
+ {id:"shop-trophy",ic:"🏆",t:"트로피 1개",d:"리롤권 12장과 교환",costTicket:12,reward:{trophy:1}}
 ];
 /* 트로피 소비처: 보스전·시즌으로 모은 트로피를 한정 칭호·프로필 프레임·코인·리롤권으로 교환 */
 var TROPHY_SHOP=[
@@ -1822,9 +1976,9 @@ var TROPHY_SHOP=[
  {id:"trophy-title",ic:"👑",t:"한정 칭호 '트로피 사냥꾼'",d:"프로필에 표시되는 한정 칭호 (1회)",cost:3,once:"title"}
 ];
 function trophyShopOwned(item){return (item.once==="frame"&&S.frame)||(item.once==="title"&&!!S.title)}
-/* 트로피 1개 → 코인 교환 보상: 현재 스테이지 비례 (300 + 스테이지×10). S.stage는 0-indexed(0 = 1스테이지) */
+/* 트로피 1개 → 코인 교환 보상: 현재 스테이지 비례 (200 + 스테이지×12). S.stage는 0-indexed(0 = 1스테이지) */
 function trophyStageNum(){return Math.max(1,Math.min(64,(S.stage||0)+1))}
-function trophyCoinReward(){var stNum=trophyStageNum();return 300+stNum*10}
+function trophyCoinReward(){var stNum=trophyStageNum();return 200+stNum*12}
 function rewardParts(r){
   var p=[];
   if(r.coin)p.push("🪙 "+fmt(r.coin));
@@ -1925,18 +2079,18 @@ function copyText(text,msg){
 
 /* ---------- 코인 충전 (광고로 무료 획득만 제공) ---------- */
 function showCoinSheet(){
-  var coinLeft=adLeftCoin();
+  var coinLeft=adLeftCoin(),adAmt=adCoinReward();
   var html='<div class="grab"></div><div class="sheet-head"><div class="sh-mid">'
     +'<h3>코인 충전</h3><p class="muted" style="margin:6px 0 0">보유 코인 🪙 '+fmt(S.coin)+' · 리롤권 🎟️ '+fmt(S.ticket)+'장</p></div>'
     +'<button class="sheet-close" id="coin-close" aria-label="닫기">✕</button></div>'
     +'<div class="set-sec">무료로 모으기</div>'
     +'<div class="deal-row"><span style="font-size:28px">📺</span><div class="d-mid">'
-    +'<b>광고 보고 코인 300</b><div class="muted" style="font-size:12.5px">선택형 광고예요. 안 봐도 진행할 수 있어요</div>'
+    +'<b>광고 보고 코인 '+fmt(adAmt)+'</b><div class="muted" style="font-size:12.5px">현재 스테이지 연습 수익 2시간 치예요. 선택형 광고라 안 봐도 진행할 수 있어요</div>'
     +'<div class="ad-left'+(coinLeft>0?"":" out")+'">'+adLeftText(coinLeft,AD_COIN_PER_DAY)+'</div></div>'
     +(coinLeft>0?'<button class="attend-claim" id="coin-ad">광고 보기</button>'
       :'<button class="attend-claim" id="coin-ad" disabled style="opacity:.45">광고 보기</button>')+'</div>'
     +'<div class="deal-row"><span style="font-size:28px">🎁</span><div class="d-mid">'
-    +'<b>연습 수익</b><div class="muted" style="font-size:12.5px">자리 비운 동안 쌓인 코인을 받아요 (최대 '+offlineCapHours()+'시간)</div></div>'
+    +'<b>연습 수익</b><div class="muted" style="font-size:12.5px">자리 비운 동안 쌓인 코인을 받아요 (최대 '+offlineCapHours()+'시간 · 시간당 🪙 '+fmt(offlineRatePerHour())+' · 팬 보너스 +'+fanBonusPct()+'%)</div></div>'
     +'<button class="attend-claim" id="coin-offline">확인</button></div>'
     +'<div class="deal-row"><span style="font-size:28px">🎯</span><div class="d-mid">'
     +'<b>일일 미션 · 출석 선물</b><div class="muted" style="font-size:12.5px">매일 미션 3개와 출석 선물로 코인을 받아요</div></div>'
@@ -1946,10 +2100,11 @@ function showCoinSheet(){
   document.getElementById("coin-close").onclick=closeModal;
   document.getElementById("coin-ad").onclick=function(){
     if(adLeftCoin()<=0){toast("📺 "+AD_EXHAUSTED_MSG);return}
+    var amt=adCoinReward();
     showAd(function(){
       ui.adCoinUsed=(ui.adCoinUsed||0)+1;
-      S.coin+=300;render();showCoinSheet();
-      toast("🪙 광고 보상 +300 코인 · "+adLeftText(adLeftCoin(),AD_COIN_PER_DAY));
+      S.coin+=amt;render();showCoinSheet();
+      toast("🪙 광고 보상 +"+fmt(amt)+" 코인 · "+adLeftText(adLeftCoin(),AD_COIN_PER_DAY));
     });
   };
   document.getElementById("coin-offline").onclick=function(){
@@ -2105,24 +2260,26 @@ function eventPaneHTML(tab){
       +TROPHY_SHOP.map(function(t){
         var owned=trophyShopOwned(t),dis=owned||S.trophy<t.cost;
         var tTitle=t.t,tDesc=t.d;
-        if(t.id==="trophy-coin"){tTitle="코인 "+fmt(trophyCoinReward());tDesc="트로피 1개를 현재 스테이지 기준 코인으로 교환 (300 + "+trophyStageNum()+"×10)"}
+        if(t.id==="trophy-coin"){tTitle="코인 "+fmt(trophyCoinReward());tDesc="트로피 1개를 현재 스테이지 기준 코인으로 교환 (200 + "+trophyStageNum()+"×12)"}
         return '<div class="deal-row shop-row"><div class="shop-top"><span class="shop-ic">'+t.ic+'</span><div class="d-mid">'
           +'<b>'+tTitle+'</b><div class="muted shop-desc">'+tDesc+'</div></div></div>'
           +'<button class="attend-claim shop-btn" data-tshop="'+t.id+'" '+(dis?"disabled style=opacity:.45":"")+'>'
           +(owned?'보유 중':'🏆 '+t.cost+'개로 교환')+'</button></div>';
       }).join("")
-      +'<p class="muted">트로피는 보스전 승리와 주간 시즌 보상으로 모아요. 리롤권은 출석 선물과 선물함에서 받고, 선택 카드 리롤과 컨디션 +1 즉시 회복('+TICKET_COND_COST+'장)에도 쓸 수 있어요.</p>';
+      +'<p class="muted">트로피는 보스전 승리와 주간 시즌 보상으로 모아요. 리롤권은 출석 선물과 선물함에서 받고, 선택 카드 리롤과 컨디션 +1 즉시 회복('+TICKET_COND_COST+'장)에도 쓸 수 있어요.</p>'
+      +'<p class="muted" id="shop-fan-bonus">💗 팬 1,000명당 연습 수익 +2% (최대 +30% · 15,000명) — 현재 팬 '+fmt(S.fans)+'명 · 연습 수익 +'+fanBonusPct()+'% · 시간당 🪙 '+fmt(offlineRatePerHour())+'</p>';
   }
   if(tab==="retire"){
-    var inherit=Math.floor(power()/10)+S.trophy*2;
+    var inherit=inheritTotal(),bonusCoin=inheritCoinBonus(),canR=S.stage>=RETIRE_MIN_STAGE,bestNum=Math.max(0,S.bestStage||0)+1;
     return '<div class="event-banner"><div class="eb-mid"><div class="eb-title">은퇴 보상</div>'
       +'<p class="muted" style="margin:7px 0 0">명예의 전당 등록과 계승 포인트</p></div>'
       +'<div class="eb-thumb">'+myImg("",8,"레전드 단계 캐릭터")+'</div></div>'
       +'<div class="deal-row"><span style="font-size:28px">🌅</span><div class="d-mid">'
-      +'<b>지금 은퇴하면 계승 '+inherit+'점</b>'
-      +'<div class="muted" style="font-size:12.5px">새 선수가 코인 '+fmt(inherit*10)+'개를 더 갖고 시작해요 · 현재 전투력 '+power()+' · 트로피 '+S.trophy+'개</div></div></div>'
+      +'<b>지금 은퇴하면 계승 '+inherit+'점 · 시작 코인 +🪙 '+fmt(bonusCoin)+'</b>'
+      +'<div class="muted" style="font-size:12.5px">새 선수가 코인 '+fmt(bonusCoin)+'개(최고 '+bestNum+'스테이지 × '+INHERIT_COIN_PER_STAGE+')를 더 갖고 시작해요 · 현재 전투력 '+power()+' · 트로피 '+S.trophy+'개</div></div></div>'
       +'<p class="muted">강제 은퇴는 없어요. 월드챔피언까지 가도, 중간에 새 시즌을 시작해도 기록은 명예의 전당에 남아요.</p>'
-      +'<button class="big-btn purple" id="event-retire">📖 커리어에서 은퇴하기</button>';
+      +(canR?'<button class="big-btn purple" id="event-retire">📖 커리어에서 은퇴하기</button>'
+        :'<p class="muted" style="color:var(--gold);font-weight:800">🔒 17스테이지(아카데미 리그) 이상 달성 시 은퇴 가능</p><button class="big-btn purple" id="event-retire" disabled style="opacity:.5">📖 커리어에서 은퇴하기</button>');
   }
   return '<div class="event-banner"><div class="eb-mid"><div class="eb-title">공지</div>'
     +'<p class="muted" style="margin:7px 0 0">시즌과 이벤트 소식을 전해요</p></div>'
@@ -2130,9 +2287,9 @@ function eventPaneHTML(tab){
     +'<details class="notice" open><summary>🎮 프로게이머 키우기 정식 출시</summary>'
     +'<p>PC방 알바생에서 월드챔피언까지, 64스테이지 커리어가 열렸어요. 진행 상황은 자동으로 저장되고, 일일 미션과 선택 카드는 매일 자정(한국 시간)에 새로 열려요.</p></details>'
     +'<details class="notice"><summary>🏅 '+seasonLabel()+' 랭킹 진행 중</summary>'
-    +'<p>시즌 마감까지 '+seasonLeftText().replace("마감까지 ","")+' 남았어요. 시즌 점수는 이번 주 시즌 승리·스테이지 진행·보스 격파로 계산되고, 매주 월요일 00:00(한국 시간)에 초기화돼요. 지난 시즌 티어 기준 주간 티어 보상이 선물함으로 자동 지급되고, 1위·상위 10% 같은 순위권 보상은 전체 순위 리더보드(토스 게임센터) 연동 후 오픈 예정이에요.</p></details>'
+    +'<p>시즌 마감까지 '+seasonLeftText().replace("마감까지 ","")+' 남았어요. 시즌 점수는 기본 '+SEASON_BASE+'점 + 하루 최대 '+SEASON_DAILY_WIN_CAP+'승까지의 승리(1승당 '+SEASON_WIN_PTS+'점) + 보스 첫 격파('+SEASON_BOSS_PTS+'점) + 일일 미션 3개 올클리어(하루 '+SEASON_MISSION_PTS+'점)로 계산되고, 매주 월요일 00:00(한국 시간)에 초기화돼요. 지난 시즌 티어 기준 주간 티어 보상이 선물함으로 자동 지급되고, 1위·상위 10% 같은 순위권 보상은 전체 순위 리더보드(토스 게임센터) 연동 후 오픈 예정이에요.</p></details>'
     +'<details class="notice"><summary>🔋 컨디션 · 광고 일일 횟수 안내</summary>'
-    +'<p>경기마다 컨디션 1을 걸고 이기면 돌려받아요. 최대 '+COND_MAX+'칸, '+COND_REGEN_MIN+'분마다 1칸씩 회복(오프라인 시간 반영)되고 컨디션 0이면 홈·대회 버튼이 회복 타이머로 바뀌어요. 광고 보상은 매일 자정(한국 시간)에 초기화되며 코인 300 하루 '+AD_COIN_PER_DAY+'회 · 연습 수익 2배 하루 '+AD_OFFLINE_PER_DAY+'회 · 컨디션 +1 회복 하루 '+COND_AD_PER_DAY+'회 · 선택 카드 한 장 더 하루 '+AD_CHOICE_PER_DAY+'회까지예요.</p></details>'
+    +'<p>경기마다 컨디션 1을 걸고 이기면 돌려받아요. 최대 '+COND_MAX+'칸, '+COND_REGEN_MIN+'분마다 1칸씩 회복(오프라인 시간 반영)되고 컨디션 0이면 홈·대회 버튼이 회복 타이머로 바뀌어요. 광고 보상은 매일 자정(한국 시간)에 초기화되며 코인 충전(현재 스테이지 연습 수익 2시간 치 = 🪙 '+fmt(adCoinReward())+') 하루 '+AD_COIN_PER_DAY+'회 · 연습 수익 2배 하루 '+AD_OFFLINE_PER_DAY+'회 · 컨디션 +1 회복 하루 '+COND_AD_PER_DAY+'회 · 선택 카드 한 장 더 하루 '+AD_CHOICE_PER_DAY+'회까지예요.</p></details>'
     +'<details class="notice"><summary>📅 출석 선물 안내</summary>'
     +'<p>14일 출석 선물이 하루에 한 칸씩 열려요. 놓친 날은 다음 접속 때 이어서 받을 수 있으니 천천히 받아도 돼요.</p></details>';
 }
@@ -2289,14 +2446,14 @@ function settingsSubHTML(view){
   }
   if(view==="faq"){
     return head("자주 묻는 질문")
-      +'<details class="notice" open><summary>코인은 어떻게 모아요?</summary><p>경기 승리, 연습 수익, 일일 미션, 출석 선물로 모아요. 자리가 비어 있는 동안에도 연습 수익이 쌓이고, 체력이 높을수록 최대 8시간에서 12시간까지 더 쌓여요.</p></details>'
+      +'<details class="notice" open><summary>코인은 어떻게 모아요?</summary><p>경기 승리, 연습 수익, 일일 미션, 출석 선물로 모아요. 자리가 비어 있는 동안에도 연습 수익이 쌓이고, 체력이 높을수록 최대 8시간에서 12시간까지 더 쌓여요. 연습 수익은 시간당 120 + 스테이지×6 코인에 정글러 +20%, 팬 1,000명당 +2%(최대 +30% · 15,000명)가 더해져요.</p></details>'
       +'<details class="notice"><summary>리롤권은 어디에 써요?</summary><p>홈의 오늘의 선택 카드를 다른 카드로 바꿀 때 1장씩 써요. 이벤트 상점에서 코인·팬·트로피로 교환할 수도 있어요.</p></details>'
       +'<details class="notice"><summary>컨디션은 뭐예요?</summary><p>경기마다 컨디션 1칸을 걸어요. 이기면 돌려받고, 지면 잃어요. 최대 '+COND_MAX+'칸이고 '+COND_REGEN_MIN+'분마다 1칸씩 회복돼요(자리 비운 시간도 반영). 컨디션이 0이면 회복 타이머가 보이고 경기를 시작할 수 없어요. 광고로 하루 '+COND_AD_PER_DAY+'번 바로 1칸 회복할 수 있고, 패배 모달의 광고 회복과 같은 횟수를 써요.</p></details>'
-      +'<details class="notice"><summary>광고 보상은 하루에 몇 번 받을 수 있나요?</summary><p>매일 자정(한국 시간)에 초기화돼요. 코인 300 충전은 하루 '+AD_COIN_PER_DAY+'회, 연습 수익 2배는 하루 '+AD_OFFLINE_PER_DAY+'회, 컨디션 +1 회복(패배 후 멘탈 +1 포함)은 하루 '+COND_AD_PER_DAY+'회, 선택 카드 한 장 더는 하루 '+AD_CHOICE_PER_DAY+'회까지예요. 남은 횟수는 버튼 옆에 표시되고, 한도를 다 쓰면 자정까지 버튼이 잠겨요.</p></details>'
+      +'<details class="notice"><summary>광고 보상은 하루에 몇 번 받을 수 있나요?</summary><p>매일 자정(한국 시간)에 초기화돼요. 코인 충전(현재 스테이지 연습 수익 2시간 치 = 🪙 '+fmt(adCoinReward())+')은 하루 '+AD_COIN_PER_DAY+'회, 연습 수익 2배는 하루 '+AD_OFFLINE_PER_DAY+'회, 컨디션 +1 회복(패배 후 멘탈 +1 포함)은 하루 '+COND_AD_PER_DAY+'회, 선택 카드 한 장 더는 하루 '+AD_CHOICE_PER_DAY+'회까지예요. 남은 횟수는 버튼 옆에 표시되고, 한도를 다 쓰면 자정까지 버튼이 잠겨요.</p></details>'
       +'<details class="notice"><summary>포지션 패시브와 어빌리티는 어떻게 써요?</summary><p>기본 패시브는 항상 자동으로 적용돼요. 어빌리티는 경기 중 2턴이 지나면 충전되고, 홈 경기 화면의 어빌리티 버튼을 눌러 경기당 1회 사용할 수 있어요. 포지션별 효과는 성장 탭에서 확인할 수 있어요.</p></details>'
       +'<details class="notice"><summary>강화는 실패하나요?</summary><p>아니요. 능력치와 장비 강화는 항상 성공하고, 하락도 없어요.</p></details>'
-      +'<details class="notice"><summary>장비 등급은 몇 단계까지 있나요?</summary><p>장비마다 일반 → 고급 → 희귀 → 레전드 → 신화 → 초월 → 불멸 → 월드챔피언, 총 8단계까지 올릴 수 있어요. 높은 등급일수록 전투력 보너스가 더 크게 늘어나요.</p></details>'
-      +'<details class="notice"><summary>시즌 보상은 언제 받아요?</summary><p>주간 시즌은 매주 월요일 00:00(한국 시간)에 새로 시작돼요. 시즌 점수는 그 주의 시즌 승리·스테이지 진행·보스 격파로만 계산되고 시즌이 바뀌면 초기화돼요. 지난 시즌 점수·티어 기준 주간 티어 보상(코인·리롤권·트로피)이 선물함에 자동으로 들어와요. 1위·상위 10% 같은 순위권 보상은 전체 순위 리더보드(토스 게임센터) 연동 후 오픈 예정이에요.</p></details>';
+      +'<details class="notice"><summary>장비 등급은 몇 단계까지 있나요?</summary><p>장비마다 일반 → 고급 → 희귀 → 레전드 → 신화 → 초월 → 불멸 → 월드챔피언, 총 8단계까지 올릴 수 있어요. 높은 등급일수록 전투력 보너스가 더 크게 늘어나요. 초월 승급에는 🏆 트로피 1개, 불멸 2개, 월드챔피언 3개가 함께 들어요.</p></details>'
+      +'<details class="notice"><summary>시즌 보상은 언제 받아요?</summary><p>주간 시즌은 매주 월요일 00:00(한국 시간)에 새로 시작돼요. 시즌 점수는 기본 '+SEASON_BASE+'점 + 하루 최대 '+SEASON_DAILY_WIN_CAP+'승까지의 승리(1승당 '+SEASON_WIN_PTS+'점) + 보스 첫 격파('+SEASON_BOSS_PTS+'점) + 일일 미션 3개 올클리어(하루 '+SEASON_MISSION_PTS+'점)로만 계산되고 시즌이 바뀌면 초기화돼요. 월드챔피언 달성 후 64스테이지 반복 승리는 하루 '+FINAL_REPLAY_DAILY_CAP+'판까지 코인 20%·트로피 0으로 지급되고, 이후에는 보상이 없어요. 지난 시즌 점수·티어 기준 주간 티어 보상(코인·리롤권·트로피)이 선물함에 자동으로 들어와요. 1위·상위 10% 같은 순위권 보상은 전체 순위 리더보드(토스 게임센터) 연동 후 오픈 예정이에요.</p></details>';
   }
   if(view==="currency"){
     return head("코인과 리롤권")
@@ -2541,7 +2698,12 @@ window.__progamer={
   get S(){return S},get ui(){return ui},get draft(){return draft},
   render:function(){render()},showModal:showModal,closeModal:closeModal,
   skipBattle:skipBattle,startBattle:startBattle,pickChoice:pickChoice,useAbility:useAbility,
-  leagueIdx:leagueIdx,power:power,rankScore:rankScore,seasonKeyNow:seasonKeyNow
+  leagueIdx:leagueIdx,power:power,rankScore:rankScore,seasonKeyNow:seasonKeyNow,
+  oppPower:oppPower,oppReflex:oppReflex,statCost:statCost,equipTrophyCost:equipTrophyCost,
+  offlineRatePerHour:offlineRatePerHour,adCoinReward:adCoinReward,trophyCoinReward:trophyCoinReward,
+  fanBonusPct:fanBonusPct,fanBonusRate:fanBonusRate,estimateWinPct:estimateWinPct,
+  seasonTally:seasonTally,seasonDayRec:seasonDayRec,finalReplayRec:finalReplayRec,
+  inheritTotal:inheritTotal,inheritCoinBonus:inheritCoinBonus,retirePoints:retirePoints
 };
 
 export {};

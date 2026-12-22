@@ -205,6 +205,7 @@ h2.sec .cyan{color:var(--cyan)}
 .equip .eg{font-size:12px;font-weight:900;margin-top:3px}
 .equip .ec{font-size:12.5px;color:var(--sub);margin-top:8px;font-weight:800}
 .equip .ec b{color:var(--gold)}
+.win-est{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;margin:0 0 10px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:rgba(4,8,32,.5);font-size:12.5px;font-weight:900;letter-spacing:.2px}
 .grade-ladder{display:flex;flex-wrap:wrap;gap:5px;margin:0 2px 12px;align-items:center}
 .grade-ladder .arr{color:var(--sub);font-size:11px;font-weight:900}
 .gpips{display:flex;gap:3px;margin-top:9px}
