@@ -1,0 +1,2001 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>프로게이머 키우기 프로토타입</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#05081f;--bg2:#0a1030;--panel:#101736;--panel2:#161f47;--line:rgba(30,230,255,.32);
+  --txt:#f4f7ff;--sub:#9fb0d8;--cyan:#1ee6ff;--pink:#ff3ea5;--purple:#9d6bff;
+  --mint:#2ee6a8;--gold:#ffc94d;--red:#ff6b6b;--accent:#1ee6ff;--accent-ink:#03222b;--radius:22px;
+}
+html,body{margin:0;padding:0;background:#03041a;color:var(--txt);
+  font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+button{font-family:inherit;cursor:pointer;border:0;min-height:44px}
+button:active{transform:scale(.98)}
+#phone{max-width:480px;margin:0 auto;min-height:100dvh;position:relative;
+  background:
+    radial-gradient(560px 300px at 85% -60px,rgba(157,107,255,.28),transparent 65%),
+    radial-gradient(520px 320px at -10% 240px,rgba(30,230,255,.16),transparent 65%),
+    linear-gradient(180deg,#0a1038 0%,var(--bg) 420px);
+  box-shadow:0 0 70px rgba(0,0,0,.7)}
+#phone::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(rgba(30,230,255,.14) 1px,transparent 1.4px);
+  background-size:26px 26px;
+  -webkit-mask-image:linear-gradient(180deg,#000 0,transparent 380px);mask-image:linear-gradient(180deg,#000 0,transparent 380px)}
+@media(min-width:560px){#phone{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+main{padding:14px 16px 118px;position:relative;z-index:1}
+img.char{display:block;width:100%;height:100%;object-fit:cover;object-position:center 18%}
+.avatar-mini img.char,.greet .gthumb img.char{object-position:center 12%}
+
+/* top bar */
+.topbar{display:flex;align-items:center;gap:11px;padding:4px 2px 14px}
+.avatar-mini{width:52px;height:52px;border-radius:16px;overflow:hidden;flex:none;
+  border:2px solid var(--accent);box-shadow:0 0 14px color-mix(in srgb,var(--accent) 55%,transparent)}
+.topbar .who{flex:1;min-width:0}
+.topbar .nick{font-weight:900;font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .title{color:var(--accent);font-size:12.5px;font-weight:800;margin-top:1px}
+.wallet{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+.pill{background:rgba(16,23,54,.9);border:1px solid var(--line);border-radius:999px;
+  padding:5px 11px;font-size:12.5px;font-weight:900;display:flex;gap:5px;align-items:center}
+.pill .plus{color:var(--cyan);font-weight:900}
+
+/* generic */
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1.5px solid var(--line);
+  border-radius:var(--radius);padding:16px;margin-bottom:12px;
+  box-shadow:0 0 0 1px rgba(0,0,0,.25),0 10px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.05)}
+.card.pink{border-color:rgba(255,62,165,.65);box-shadow:0 0 22px rgba(255,62,165,.22),0 10px 28px rgba(0,0,0,.35)}
+h2.sec{font-size:17px;margin:20px 2px 10px;font-weight:900;letter-spacing:-.3px}
+h2.sec .cyan{color:var(--cyan)}
+.muted{color:var(--sub);font-size:13px;line-height:1.55}
+.chip{display:inline-block;font-size:11px;font-weight:900;padding:3px 9px;border-radius:7px;
+  background:var(--cyan);color:#03222b;vertical-align:2px}
+.chip.pink{background:var(--pink);color:#fff}
+.chip.purple{background:var(--purple);color:#fff}
+.chip.gold{background:var(--gold);color:#3a2700}
+
+/* hero */
+.stage-hero{border-radius:24px;overflow:hidden;border:2px solid var(--accent);position:relative;margin-bottom:12px;
+  box-shadow:0 0 26px color-mix(in srgb,var(--accent) 40%,transparent),0 14px 34px rgba(0,0,0,.45);aspect-ratio:524/300;background:#070d2b}
+.stage-hero img.char{object-fit:contain;object-position:center}
+.hero-tag{position:absolute;left:12px;bottom:12px;max-width:62%;background:rgba(4,8,32,.78);backdrop-filter:blur(6px);
+  padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:900;border:1px solid var(--line);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-tag b{color:var(--accent)}
+.hero-fans{position:absolute;right:12px;bottom:12px;background:rgba(4,8,32,.78);backdrop-filter:blur(6px);
+  padding:6px 11px;border-radius:999px;font-size:12px;font-weight:900;border:1px solid rgba(255,62,165,.5)}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.floaty{animation:floaty 3.2s ease-in-out infinite}
+
+/* greeting + grade */
+.greet{display:flex;gap:13px;align-items:center;margin:2px 2px 14px}
+.greet .gthumb{width:74px;height:74px;border-radius:20px;overflow:hidden;flex:none;
+  border:2px solid var(--accent);box-shadow:0 0 18px color-mix(in srgb,var(--accent) 50%,transparent)}
+.greet h1{font-size:21px;margin:0;line-height:1.3;letter-spacing:-.4px}
+.greet p{margin:3px 0 0;color:var(--accent);font-size:13px;font-weight:800}
+.grade-head{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--sub)}
+.grade-big{font-size:27px;font-weight:900;letter-spacing:-.5px;margin:8px 0 2px}
+.progress-line{height:11px;background:#070c28;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.progress-line>div{height:100%;background:linear-gradient(90deg,#0fb8d8,var(--cyan));border-radius:99px;
+  transition:width .45s ease;box-shadow:0 0 12px rgba(30,230,255,.7)}
+.progress-row{display:flex;align-items:center;gap:10px;margin:10px 0 4px}
+.progress-row .progress-line{flex:1}
+.progress-row .pct{font-weight:900;font-size:16px;color:var(--cyan)}
+
+/* buttons */
+.big-btn{width:100%;padding:17px;border-radius:16px;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 55%,#fff),var(--accent));
+  color:var(--accent-ink);font-size:17.5px;font-weight:900;letter-spacing:-.3px;
+  box-shadow:0 0 24px color-mix(in srgb,var(--accent) 50%,transparent),0 10px 24px rgba(0,0,0,.35)}
+.big-btn:disabled{opacity:.45;box-shadow:none}
+.big-btn.pink{background:linear-gradient(180deg,#ff6fbc,var(--pink));color:#fff;box-shadow:0 0 24px rgba(255,62,165,.45),0 10px 24px rgba(0,0,0,.35)}
+.big-btn.purple{background:linear-gradient(180deg,#b78fff,var(--purple));color:#fff;box-shadow:0 0 24px rgba(157,107,255,.45),0 10px 24px rgba(0,0,0,.35)}
+.ghost-btn{width:100%;padding:13px;border-radius:14px;background:rgba(22,31,71,.85);color:var(--txt);
+  font-weight:800;font-size:14px;border:1.5px solid var(--line)}
+.ghost-btn:disabled{opacity:.45}
+.small-btn{padding:10px 15px;border-radius:12px;background:var(--gold);color:#3a2700;font-weight:900;font-size:13.5px;flex:none}
+.small-btn:disabled{opacity:.4}
+
+/* quick tiles */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tile{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1.5px solid var(--line);
+  border-radius:20px;padding:15px 14px;text-align:left;color:var(--txt);width:100%}
+.tile .tic3{font-size:27px;line-height:1}
+.tile .tt2{font-weight:900;font-size:14.5px;margin-top:9px}
+.tile .td2{color:var(--sub);font-size:12px;font-weight:700;margin-top:2px}
+.tile .td2 b{color:var(--gold)}
+.tile.ready{border-color:rgba(255,201,77,.7);box-shadow:0 0 18px rgba(255,201,77,.25)}
+
+/* battle */
+.vs-row{display:flex;align-items:flex-start;gap:10px}
+.fighter{flex:1;text-align:center;min-width:0}
+.fighter .fimg{width:104px;height:104px;margin:0 auto;border-radius:22px;overflow:hidden;
+  border:2px solid var(--accent);box-shadow:0 0 16px color-mix(in srgb,var(--accent) 50%,transparent);background:#0a1030}
+.fighter.opp .fimg{border-color:rgba(255,62,165,.75);box-shadow:0 0 16px rgba(255,62,165,.4)}
+.fighter .fimg img{transform:scale(1.12);object-position:center 8%}
+.fighter.opp .fimg img{transform:scale(1.12)}
+@keyframes hitshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.fighter.hit .fimg{animation:hitshake .3s ease}
+.fighter .fname{font-weight:900;font-size:14.5px;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fighter .fpow{color:var(--sub);font-size:12px;font-weight:800}
+.hpbar{height:11px;background:#070c28;border-radius:99px;overflow:hidden;margin-top:7px;border:1px solid var(--line)}
+.hpfill{height:100%;border-radius:99px;transition:width .45s ease}
+.vs-badge{width:44px;height:44px;flex:none;border-radius:50%;margin-top:32px;
+  background:linear-gradient(135deg,var(--pink),var(--purple));display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:14px;box-shadow:0 0 18px rgba(255,62,165,.55)}
+.battle-log{background:#070c28;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;
+  font-size:13px;line-height:1.8;min-height:82px;max-height:150px;overflow-y:auto;color:#c9d6f5}
+.battle-log b{color:var(--gold)}
+
+/* choice cards */
+.choice-grid{display:grid;gap:9px}
+.choice{width:100%;text-align:left;background:rgba(22,31,71,.85);border:1.5px solid var(--line);
+  border-radius:16px;padding:13px 15px;color:var(--txt);display:flex;gap:11px;align-items:center}
+.choice:hover{border-color:var(--cyan)}
+.choice .ic{font-size:24px;flex:none}
+.choice .ct{font-weight:900;font-size:14.5px}
+.choice .cd{color:var(--sub);font-size:12.5px;margin-top:2px}
+.choice .cg{margin-left:auto;color:var(--cyan);font-weight:900;font-size:12.5px;flex:none;text-align:right}
+
+/* stats */
+.stat-row{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid rgba(30,230,255,.14)}
+.stat-row:last-child{border-bottom:0}
+.stat-row .sic{width:38px;height:38px;border-radius:12px;background:rgba(30,230,255,.1);
+  border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.stat-row .smid{flex:1;min-width:0}
+.stat-row .shead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.stat-row .sname{font-weight:900;font-size:14px}
+.stat-row .sname .lv{color:var(--sub);font-size:11.5px;font-weight:800;margin-left:5px}
+.stat-row .spct{font-weight:900;font-size:14px}
+.stat-row .sbar{height:9px;background:#070c28;border-radius:99px;overflow:hidden}
+.stat-row .sfill{height:100%;border-radius:99px;transition:width .45s ease}
+.up-btn{padding:10px 12px;border-radius:12px;background:linear-gradient(180deg,#4df0ff,var(--cyan));
+  color:#03222b;font-weight:900;font-size:12.5px;flex:none;min-width:80px;box-shadow:0 0 14px rgba(30,230,255,.35)}
+.up-btn:disabled{background:var(--panel2);color:var(--sub);box-shadow:none}
+
+/* equipment */
+.equip-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.equip{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1.5px solid var(--line);
+  border-radius:18px;padding:15px 14px;text-align:left;color:var(--txt);width:100%}
+.equip .eic{font-size:30px}
+.equip .en{font-weight:900;font-size:14px;margin-top:7px;line-height:1.35}
+.equip .eg{font-size:12px;font-weight:900;margin-top:3px}
+.equip .ec{font-size:12.5px;color:var(--sub);margin-top:8px;font-weight:800}
+.equip .ec b{color:var(--gold)}
+
+/* league ladder */
+.ladder{display:grid;gap:8px}
+.node{display:flex;align-items:center;gap:11px;background:linear-gradient(180deg,var(--panel2),var(--panel));
+  border:1.5px solid rgba(30,230,255,.18);border-radius:16px;padding:9px 13px}
+.node.done{opacity:.5}
+.node.now{border-color:var(--cyan);box-shadow:0 0 16px rgba(30,230,255,.3)}
+.node.boss{border-color:rgba(255,201,77,.6)}
+.node .nimg{width:46px;height:46px;border-radius:13px;overflow:hidden;flex:none;border:1.5px solid var(--line);background:#0a1030}
+.node .nimg img{transform:scale(1.12);object-position:center 8%}
+.node .nname{font-weight:900;font-size:14px}
+.node .nsub{color:var(--sub);font-size:12px;font-weight:700}
+.node .nright{margin-left:auto;font-size:12px;font-weight:900;color:var(--cyan);flex:none}
+.league-head{display:flex;align-items:center;gap:8px;margin:18px 2px 9px;font-weight:900;font-size:15.5px}
+.league-head .chip{background:rgba(30,230,255,.12);color:var(--cyan);border:1px solid var(--line)}
+
+/* missions */
+.mission{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid rgba(30,230,255,.14)}
+.mission:last-child{border-bottom:0}
+.mission .checkbox{width:27px;height:27px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;
+  border:2px solid var(--line);color:transparent;font-weight:900;font-size:15px;background:#070c28}
+.mission.done .checkbox{background:var(--cyan);border-color:var(--cyan);color:#03222b;box-shadow:0 0 12px rgba(30,230,255,.5)}
+.mission .mt{font-weight:900;font-size:14px}
+.mission .mp{color:var(--sub);font-size:12.5px;font-weight:700}
+.mission .mp b{color:var(--gold)}
+.attend{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.attend .day{background:rgba(22,31,71,.85);border:1.5px solid rgba(30,230,255,.18);border-radius:13px;
+  padding:10px 2px;text-align:center;font-size:11px;font-weight:900;color:var(--sub)}
+.attend .day .di{font-size:17px;display:block;margin-bottom:3px}
+.attend .day.got{background:rgba(30,230,255,.14);border-color:var(--cyan);color:var(--cyan)}
+.attend .day.today{border-color:var(--gold);color:var(--gold);box-shadow:0 0 12px rgba(255,201,77,.3)}
+
+/* career timeline */
+.timeline{position:relative;padding-left:8px}
+.timeline::before{content:"";position:absolute;left:15px;top:14px;bottom:14px;width:2px;
+  background:linear-gradient(180deg,var(--cyan),rgba(30,230,255,.08))}
+.tl{display:flex;gap:14px;padding:11px 0;position:relative}
+.tl .dot2{width:16px;height:16px;border-radius:50%;background:var(--cyan);flex:none;margin-top:3px;z-index:1;
+  box-shadow:0 0 12px rgba(30,230,255,.8);border:3px solid #0a1030}
+.tl .tt{font-weight:900;font-size:14.5px}
+.tl .td{color:var(--sub);font-size:12.5px;margin-top:2px;line-height:1.55}
+.kv{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(30,230,255,.14);font-size:14px}
+.kv:last-child{border-bottom:0}
+.kv b{font-weight:900}
+.kv span{color:var(--sub);font-weight:800}
+
+/* bottom tabs */
+nav#tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:30;
+  background:rgba(7,10,36,.94);backdrop-filter:blur(16px);border-top:1.5px solid var(--line);
+  display:grid;grid-template-columns:repeat(6,1fr);gap:3px;
+  padding:9px 8px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+nav#tabs button{background:none;color:var(--sub);font-size:11.5px;font-weight:900;display:flex;flex-direction:column;
+  align-items:center;gap:3px;padding:8px 0;border-radius:14px;min-height:54px;position:relative}
+nav#tabs button .tic2{font-size:20px;line-height:1}
+nav#tabs button.on{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 55%,#fff),var(--accent));color:var(--accent-ink);
+  box-shadow:0 0 18px color-mix(in srgb,var(--accent) 55%,transparent)}
+nav#tabs .dot{position:absolute;top:5px;right:calc(50% - 17px);width:8px;height:8px;border-radius:50%;
+  background:var(--pink);box-shadow:0 0 8px var(--pink)}
+
+/* ranking */
+.rank-head{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 12px}
+.rank-head h2{font-size:22px;margin:0;font-weight:900}
+.score-link{background:none;color:var(--gold);font-weight:900;font-size:14px;padding:8px 2px;min-height:44px}
+.rank-subtabs{display:flex;gap:2px;border-bottom:1.5px solid rgba(30,230,255,.18);margin-bottom:14px}
+.rank-subtabs button{flex:1;background:none;color:var(--sub);font-weight:900;font-size:14.5px;padding:11px 2px;position:relative}
+.rank-subtabs button.on{color:var(--txt)}
+.rank-subtabs button.on::after{content:"";position:absolute;left:18%;right:18%;bottom:-1.5px;height:3px;border-radius:3px;background:var(--gold)}
+.season-banner{display:flex;align-items:flex-start;gap:10px;margin-bottom:6px}
+.season-banner .sb-main{flex:1;min-width:0}
+.season-banner .sb-title{font-size:19px;font-weight:900;letter-spacing:-.3px}
+.season-banner .sb-title b{color:var(--gold);font-size:15.5px;margin-left:5px}
+.reward-btn{flex:none;background:rgba(255,201,77,.12);border:1.5px solid var(--gold);color:var(--gold);
+  border-radius:999px;padding:10px 15px;font-weight:900;font-size:13.5px}
+.my-rank-card{border-color:rgba(255,201,77,.65);box-shadow:0 0 20px rgba(255,201,77,.18),0 10px 28px rgba(0,0,0,.35)}
+.my-rank-grid{display:flex;align-items:center;gap:13px}
+.my-rank-grid .mr-thumb{width:62px;height:62px;border-radius:18px;overflow:hidden;flex:none;border:2px solid var(--gold);background:#0a1030}
+.my-rank-grid .mr-mid{flex:1;min-width:0}
+.tier-badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:900;padding:4px 10px;border-radius:999px;border:1.5px solid}
+.podium{display:flex;align-items:flex-end;gap:8px;margin:16px 0 14px}
+.pod{flex:1;text-align:center;min-width:0}
+/* season reward frames (시안: 챌린저/그랜드마스터/마스터/다이아몬드/플래티넘) */
+.fr{position:relative;flex:none;--fc:#9fb0d8;--fc2:#5cb8ff;
+  filter:drop-shadow(0 0 6px color-mix(in srgb,var(--fc) 55%,transparent))}
+.fr::before{content:"";position:absolute;inset:-4px;z-index:0;
+  background:linear-gradient(160deg,var(--fc2),var(--fc) 48%,var(--fc2));
+  clip-path:polygon(16% 0,84% 0,100% 16%,100% 76%,84% 90%,50% 100%,16% 90%,0 76%,0 16%)}
+.fr .fr-img{position:relative;z-index:1;width:100%;height:100%;overflow:hidden;background:#0a1030;
+  clip-path:polygon(16% 0,84% 0,100% 16%,100% 76%,84% 90%,50% 100%,16% 90%,0 76%,0 16%)}
+.fr-gem{position:absolute;z-index:3;top:-13px;left:50%;transform:translateX(-50%);
+  min-width:27px;height:23px;padding:0 6px;display:flex;align-items:center;justify-content:center;
+  font-size:13px;line-height:1;color:var(--fc);background:#0a1030;border:1.5px solid var(--fc);
+  clip-path:polygon(24% 0,76% 0,100% 50%,76% 100%,24% 100%,0 50%)}
+.fr-ribbon{position:absolute;z-index:3;left:50%;bottom:-10px;transform:translateX(-50%);white-space:nowrap;
+  font-size:10.5px;font-weight:900;letter-spacing:.2px;color:var(--fc);
+  background:linear-gradient(180deg,#141d49,#0a1030);border:1.5px solid var(--fc);padding:3px 11px;
+  clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%,0 50%)}
+.fr-challenger{--fc:#ffd24d;--fc2:#22d3ee}
+.fr-grandmaster{--fc:#ff3ea5;--fc2:#a855f7}
+.fr-master{--fc:#22d3ee;--fc2:#38bdf8}
+.fr-diamond{--fc:#7c8cff;--fc2:#5cb8ff}
+.fr-platinum{--fc:#2ee6a8;--fc2:#5eead4}
+.pod .fr{width:78px;height:82px;margin:15px auto 0}
+.pod.gold .fr{width:94px;height:98px;margin-top:11px;
+  filter:drop-shadow(0 0 13px rgba(255,210,77,.65))}
+.pod.gold .fr::before{inset:-5px}
+.pod.gold .fr-gem{top:-17px;min-width:34px;height:27px;font-size:16px}
+.pod.gold .fr-ribbon{font-size:11.5px;padding:4px 13px}
+.pod .pod-medal{font-size:21px;margin-top:17px;line-height:1}
+.pod .pod-name{font-weight:900;font-size:14px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pod .pod-block{margin-top:8px;border-radius:14px 14px 0 0;padding:13px 4px 11px;color:#141a33}
+.pod .pod-score{font-size:21px;font-weight:900;letter-spacing:-.4px}
+.pod .pod-rank{font-size:12.5px;font-weight:900;opacity:.75}
+.pod.silver .pod-block{background:linear-gradient(180deg,#e8eef7,#b9c6da);min-height:76px}
+.pod.gold .pod-block{background:linear-gradient(180deg,#ffd968,#ffb52e);min-height:98px}
+.pod.bronze .pod-block{background:linear-gradient(180deg,#eda76a,#cf7f3e);min-height:64px}
+.rank-list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.rank-row{display:flex;align-items:center;gap:11px;min-width:0;background:linear-gradient(180deg,var(--panel2),var(--panel));
+  border:1.5px solid rgba(30,230,255,.16);border-radius:17px;padding:10px 13px}
+.rank-row.me{border-color:var(--gold);box-shadow:0 0 16px rgba(255,201,77,.3)}
+.rank-row .rnum{width:36px;flex:none;text-align:center;font-size:19px;font-weight:900}
+.rank-row .rchg{display:block;font-size:10.5px;font-weight:900;margin-top:1px}
+.rank-row .fr{width:48px;height:50px;margin:3px 5px 3px 3px}
+.rank-row .fr::before{inset:-3px}
+.rank-row .fr-gem{top:-10px;min-width:20px;height:17px;font-size:10px;padding:0 4px}
+.fr-tag{display:inline-block;font-size:10px;font-weight:900;padding:2px 7px;border-radius:999px;
+  border:1px solid var(--fc);color:var(--fc);background:rgba(255,255,255,.04);vertical-align:2px;margin-left:5px}
+.rank-row .rmid{flex:1;min-width:0}
+.rank-row .rname{font-weight:900;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-row .rsub{color:var(--sub);font-size:11.5px;font-weight:800;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-row .rscore{font-size:19px;font-weight:900;flex:none;letter-spacing:-.3px}
+.title-tag{display:inline-block;font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:7px;
+  border:1px solid rgba(255,201,77,.65);color:var(--gold);background:rgba(255,201,77,.08);vertical-align:2px;margin-right:5px}
+.cut-line{display:flex;align-items:center;gap:9px;color:var(--gold);font-size:12.5px;font-weight:900;padding:3px 2px}
+.cut-line .dash{flex:1;border-top:2px dashed rgba(255,201,77,.55)}
+.cut-line.blue{color:#7cc4ff}.cut-line.blue .dash{border-color:rgba(124,196,255,.5)}
+.cut-line.gray{color:var(--sub)}.cut-line.gray .dash{border-color:rgba(159,176,216,.45)}
+.toggle-row{display:flex;align-items:center;gap:12px}
+.switch{margin-left:auto;flex:none;width:66px;height:38px;border-radius:999px;position:relative;
+  background:#232c5c;border:1.5px solid var(--line);transition:background .2s;min-height:38px}
+.switch::after{content:"";position:absolute;top:3px;left:4px;width:28px;height:28px;border-radius:50%;background:#9fb0d8;transition:left .2s,background .2s}
+.switch.on{background:rgba(46,230,168,.25);border-color:var(--mint)}
+.switch.on::after{left:30px;background:var(--mint);box-shadow:0 0 12px rgba(46,230,168,.7)}
+.tier-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid rgba(30,230,255,.14)}
+.tier-row:last-child{border-bottom:0}
+.tier-row .tic4{width:46px;height:46px;border-radius:15px;flex:none;display:flex;align-items:center;justify-content:center;font-size:23px;border:1.5px solid}
+.reward-row{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid rgba(30,230,255,.14);text-align:left}
+.reward-row:last-child{border-bottom:0}
+.reward-row .rr-mid{flex:1;min-width:0}
+.modal .reward-row .rr-name{font-weight:900;font-size:14.5px}
+.home-rank{display:flex;align-items:center;gap:12px;width:100%;text-align:left;color:var(--txt)}
+.home-rank .hr-mid{flex:1;min-width:0}
+
+/* modal / toast */
+.modal-bg{position:fixed;inset:0;background:rgba(2,4,20,.8);backdrop-filter:blur(4px);z-index:50;
+  display:flex;align-items:flex-end;justify-content:center}
+.modal{width:100%;max-width:480px;max-height:92dvh;overflow-y:auto;background:linear-gradient(180deg,#141d49,#0c1338);
+  border:1.5px solid var(--cyan);border-bottom:0;border-radius:28px 28px 0 0;
+  box-shadow:0 -12px 44px rgba(30,230,255,.25);
+  padding:24px 20px calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  text-align:center;animation:up .28s ease}
+@keyframes up{from{transform:translateY(44px);opacity:0}to{transform:none;opacity:1}}
+.modal h3{margin:8px 0 8px;font-size:22px;font-weight:900;letter-spacing:-.4px}
+.modal .big-ic{font-size:54px;line-height:1.1}
+.modal .mchar{width:150px;height:150px;margin:0 auto;border-radius:24px;overflow:hidden;
+  border:2px solid var(--gold);box-shadow:0 0 26px rgba(255,201,77,.5)}
+.modal .mchar img{transform:scale(1.12);object-position:center 8%}
+.toast{position:fixed;left:50%;right:auto;transform:translateX(-50%);z-index:60;
+  bottom:calc(108px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  width:max-content;max-width:min(92vw,448px);
+  background:#eafcff;color:#06222b;font-weight:900;font-size:13.5px;padding:12px 18px;border-radius:999px;
+  box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 18px rgba(30,230,255,.4);text-align:center;animation:toast-up .25s ease}
+@keyframes toast-up{from{transform:translate(-50%,16px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+.ad-box{background:#070c28;border:1.5px dashed var(--line);border-radius:18px;padding:28px 16px;margin:8px 0 16px}
+.ad-box .adtag{display:inline-block;background:var(--gold);color:#3a2700;font-size:11px;font-weight:900;
+  padding:3px 9px;border-radius:6px;margin-bottom:10px}
+
+/* create screen */
+.intro-hero{text-align:center;padding:14px 2px 4px}
+.intro-hero h1{font-size:30px;margin:16px 0 8px;line-height:1.28;letter-spacing:-.6px;font-weight:900}
+.intro-hero h1 em{font-style:normal;color:var(--accent);text-shadow:0 0 22px color-mix(in srgb,var(--accent) 65%,transparent)}
+.growth-strip{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:14px 0 4px}
+.growth-strip .gs{border-radius:11px;overflow:hidden;border:1.5px solid color-mix(in srgb,var(--accent) 45%,transparent);aspect-ratio:1;background:#0a1030}
+.growth-strip .gs img{transform:scale(1.12);object-position:center 8%}
+.growth-strip .gs:last-child{border-color:var(--gold);box-shadow:0 0 12px rgba(255,201,77,.55)}
+input[type=text]{width:100%;padding:15px 16px;border-radius:15px;border:1.5px solid var(--line);
+  background:#070c28;color:var(--txt);font-size:16px;font-family:inherit;font-weight:800;outline:none}
+input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 14px color-mix(in srgb,var(--accent) 40%,transparent)}
+.pos-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.pos-btn{background:rgba(22,31,71,.85);border:1.5px solid rgba(30,230,255,.2);border-radius:15px;
+  padding:12px 2px;color:var(--txt);font-weight:900;font-size:12.5px;display:flex;flex-direction:column;gap:5px;align-items:center}
+.pos-btn .pic{font-size:22px}
+.pos-btn.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);box-shadow:0 0 14px color-mix(in srgb,var(--accent) 40%,transparent)}
+.swatches{display:flex;gap:10px}
+.swatch{width:44px;height:44px;border-radius:50%;border:3px solid transparent;padding:0;min-height:44px}
+.swatch.on{border-color:#fff;transform:scale(1.12);box-shadow:0 0 0 2px #0a1030,0 0 18px var(--sw,#fff)}
+.label{font-weight:900;font-size:14.5px;margin:20px 2px 10px}
+.label:first-child{margin-top:4px}
+/* top utility bar: 선물함 | 이벤트 | 설정 */
+#utilbar{position:sticky;top:0;z-index:25;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:12px 16px 10px;background:linear-gradient(180deg,rgba(10,16,56,.96),rgba(10,16,56,.82));
+  backdrop-filter:blur(14px);border-bottom:1px solid rgba(30,230,255,.16)}
+#utilbar[hidden]{display:none}
+.util-left{display:flex;gap:6px;align-items:center}
+button.pill{color:var(--txt);min-height:36px}
+.util-right{margin-left:auto;display:flex;gap:6px}
+.icon-btn{position:relative;width:46px;min-height:50px;border-radius:15px;color:var(--txt);
+  background:rgba(22,31,71,.9);border:1.5px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 0 3px}
+.icon-btn .iic{font-size:20px;line-height:1.15}
+.icon-btn .ilb{font-size:10px;font-weight:900;color:var(--sub)}
+.icon-btn .badge{position:absolute;top:-6px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;
+  background:#ff5a5a;color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 10px rgba(255,90,90,.7);border:2px solid #0a1038}
+.icon-btn .rdot{position:absolute;top:-3px;right:-2px;width:11px;height:11px;border-radius:50%;
+  background:#ff5a5a;box-shadow:0 0 9px rgba(255,90,90,.85);border:2px solid #0a1038}
+body.bright{--bg:#16205c;--bg2:#1c2a6e;--panel:#1e2a63;--panel2:#27367c;--sub:#b9c8f2;--line:rgba(30,230,255,.45)}
+body.bright #phone{background:radial-gradient(560px 300px at 85% -60px,rgba(157,107,255,.4),transparent 65%),
+  radial-gradient(520px 320px at -10% 240px,rgba(30,230,255,.26),transparent 65%),
+  linear-gradient(180deg,#24337e 0%,#16205c 460px)}
+body.bright #utilbar{background:linear-gradient(180deg,rgba(36,51,126,.97),rgba(36,51,126,.85))}
+body.bright .modal{background:linear-gradient(180deg,#27367c,#1a2560)}
+
+/* bottom sheets (선물함·설정) */
+.modal.sheet{text-align:left;max-height:94dvh}
+.sheet .grab{width:44px;height:5px;border-radius:99px;background:rgba(159,176,216,.45);margin:-8px auto 14px}
+.sheet h3{margin:0;font-size:24px}
+.sheet-head{display:flex;align-items:flex-start;gap:10px}
+.sheet-head .sh-mid{flex:1;min-width:0}
+.sheet-close{flex:none;width:44px;height:44px;border-radius:14px;background:rgba(22,31,71,.9);
+  border:1.5px solid var(--line);color:var(--txt);font-size:17px;font-weight:900}
+.gift-row{display:flex;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid rgba(30,230,255,.16)}
+.gift-row .g-mid{flex:1;min-width:0}
+.gift-row .g-title{font-weight:900;font-size:15.5px}
+.gift-row .g-desc{color:var(--sub);font-size:13px;line-height:1.55;margin-top:3px}
+.gift-row .g-reward{font-weight:900;font-size:15px;margin-top:7px;display:flex;gap:14px;flex-wrap:wrap}
+.claim-btn{flex:none;padding:12px 20px;border-radius:14px;background:rgba(22,31,71,.95);color:var(--txt);
+  font-weight:900;font-size:14.5px;border:1.5px solid var(--line);min-width:74px}
+.all-claim{width:100%;padding:17px;border-radius:16px;margin-top:18px;color:#fff;font-size:17px;font-weight:900;
+  background:linear-gradient(180deg,#3d8bff,#1f6bff);box-shadow:0 10px 26px rgba(31,107,255,.4)}
+.all-claim:disabled{opacity:.45;box-shadow:none}
+.history-btn{width:100%;background:none;color:var(--sub);font-weight:900;font-size:14.5px;padding:14px 0 2px}
+.hist-row{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid rgba(30,230,255,.14);font-size:13.5px}
+.hist-row:last-child{border-bottom:0}
+.empty-box{text-align:center;padding:34px 10px 22px;color:var(--sub)}
+.empty-box .big-ic{font-size:46px}
+
+/* event modal */
+.modal-bg.event-bg{align-items:center;padding:10px}
+.modal.event-modal{text-align:left;border-bottom:1.5px solid var(--cyan);border-radius:26px;
+  height:min(88dvh,860px);max-height:88dvh;display:flex;flex-direction:column;padding:0;overflow:hidden}
+.event-head{display:flex;align-items:center;gap:10px;padding:18px 18px 14px;border-bottom:1px solid rgba(30,230,255,.18)}
+.event-head h3{margin:0;font-size:23px;flex:1}
+.event-body{flex:1;display:flex;min-height:0;word-break:keep-all}
+.event-side{width:112px;flex:none;padding:12px 8px;display:flex;flex-direction:column;gap:6px;
+  background:rgba(4,8,32,.45);border-right:1px solid rgba(30,230,255,.14);overflow-y:auto}
+.event-side button{position:relative;text-align:left;background:none;color:var(--txt);border-radius:14px;
+  padding:11px 10px;font-weight:900;font-size:13.5px;line-height:1.35;min-height:52px}
+.event-side button small{display:block;color:var(--sub);font-size:11.5px;font-weight:800;margin-top:2px}
+.event-side button.on{background:rgba(46,230,168,.14);border:1.5px solid rgba(46,230,168,.55)}
+.event-side button.on small{color:var(--gold)}
+.event-side .rdot{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:#ff5a5a;box-shadow:0 0 8px rgba(255,90,90,.9)}
+.event-pane{flex:1;min-width:0;overflow-y:auto;padding:14px 13px 18px;background:linear-gradient(180deg,rgba(10,52,38,.55),rgba(7,28,24,.35))}
+.event-banner{display:flex;gap:10px;align-items:center;border:1.5px solid rgba(46,230,168,.5);border-radius:18px;
+  padding:15px 14px;background:linear-gradient(135deg,rgba(46,230,168,.16),rgba(30,230,255,.08));margin-bottom:11px}
+.event-banner .eb-mid{flex:1;min-width:0}
+.event-banner .eb-title{font-size:20px;font-weight:900;line-height:1.3;letter-spacing:-.3px}
+.event-banner .eb-thumb{width:72px;height:72px;border-radius:18px;overflow:hidden;flex:none;border:2px solid rgba(46,230,168,.6);background:#0a1030}
+.attend-row{display:flex;align-items:center;gap:10px;border-radius:15px;padding:12px 12px;margin-bottom:8px;
+  background:rgba(16,60,44,.65);border:1.5px solid transparent}
+.attend-row.claimable{border-color:var(--gold);background:rgba(80,66,10,.45)}
+.attend-row.done{opacity:.62}
+.attend-row.locked{opacity:.75}
+.attend-row .a-day{flex:none;width:46px;font-weight:900;font-size:14px;line-height:1.35}
+.attend-row .a-day small{display:block;color:var(--sub);font-size:11.5px;font-weight:800}
+.attend-row.claimable .a-day{color:var(--gold)}
+.attend-row .a-reward{flex:1;min-width:0;font-weight:800;font-size:13.5px;line-height:1.45}
+.attend-claim{flex:none;padding:11px 17px;border-radius:13px;background:var(--gold);color:#3a2700;font-weight:900;font-size:14px;min-width:66px}
+.a-state{flex:none;font-size:12.5px;font-weight:900;color:var(--mint)}
+.a-state.lock{color:var(--sub)}
+.deal-row{display:flex;align-items:center;gap:11px;border:1.5px solid rgba(46,230,168,.35);border-radius:16px;
+  padding:14px 13px;margin-bottom:9px;background:rgba(10,40,34,.6)}
+.deal-row .d-mid{flex:1;min-width:0}
+.event-foot{display:flex;align-items:center;gap:10px;padding:13px 16px calc(13px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  border-top:1px solid rgba(30,230,255,.18);background:rgba(7,10,36,.6)}
+.hide-today{display:flex;align-items:center;gap:9px;background:none;color:var(--sub);font-weight:800;font-size:13.5px;padding:6px 0;flex:1;text-align:left}
+.hide-today .box{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);flex:none;
+  display:flex;align-items:center;justify-content:center;color:transparent;font-weight:900;background:#070c28}
+.hide-today.on{color:var(--txt)}
+.hide-today.on .box{background:var(--cyan);border-color:var(--cyan);color:#03222b}
+.event-close{flex:none;padding:12px 26px;border-radius:14px;background:rgba(22,31,71,.95);color:var(--txt);
+  font-weight:900;font-size:15px;border:1.5px solid var(--line)}
+details.notice{border:1.5px solid rgba(46,230,168,.35);border-radius:15px;padding:13px 14px;margin-bottom:9px;background:rgba(10,40,34,.6)}
+details.notice summary{font-weight:900;font-size:14px;cursor:pointer;min-height:24px}
+details.notice p{color:var(--sub);font-size:13px;line-height:1.65;margin:9px 0 0}
+
+/* settings */
+.profile-card{display:flex;align-items:center;gap:12px;border-radius:20px;padding:17px 16px;margin:14px 0 4px;
+  background:linear-gradient(135deg,#123a7a,#0d2a5e);border:1.5px solid rgba(92,184,255,.5)}
+.profile-card .p-mid{flex:1;min-width:0}
+.profile-card .p-label{color:#9fc6ff;font-size:12px;font-weight:800}
+.profile-card .p-nick{font-size:21px;font-weight:900;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile-card .p-id{text-align:right;flex:none}
+.profile-card .p-id b{font-size:16px}
+.copy-btn{margin-top:5px;padding:6px 13px;border-radius:999px;background:none;color:#cfe6ff;
+  border:1.5px solid rgba(159,198,255,.65);font-weight:900;font-size:12px;min-height:32px}
+.edit-btn{background:none;color:#9fc6ff;font-size:16px;padding:4px 6px;min-height:36px}
+.set-sec{font-size:16.5px;font-weight:900;margin:22px 2px 10px}
+.set-group{background:rgba(22,31,71,.72);border:1.5px solid rgba(30,230,255,.16);border-radius:20px;padding:4px 16px}
+.set-row{display:flex;align-items:center;gap:11px;padding:14px 0;border-bottom:1px solid rgba(30,230,255,.13);width:100%;
+  background:none;color:var(--txt);text-align:left;font-size:15px}
+.set-row:last-child{border-bottom:0}
+.set-row .s-ic{font-size:19px;flex:none;width:26px;text-align:center}
+.set-row .s-name{font-weight:900}
+.set-row .s-val{margin-left:auto;color:#7cc4ff;font-weight:900;font-size:14px;flex:none}
+.set-row .s-arrow{color:var(--sub);font-weight:900;flex:none}
+.seg{display:flex;gap:5px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.seg button{padding:9px 13px;border-radius:12px;background:rgba(7,12,40,.7);color:var(--sub);
+  font-weight:900;font-size:13.5px;border:1.5px solid transparent;min-height:40px}
+.seg button.on{color:#7cc4ff;border-color:#3d8bff;background:rgba(61,139,255,.14)}
+.help-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.help-grid.two{grid-template-columns:1fr 1fr;margin-top:9px}
+.help-btn{background:rgba(22,31,71,.72);border:1.5px solid rgba(30,230,255,.16);border-radius:18px;
+  padding:17px 6px 14px;color:var(--txt);font-weight:900;font-size:13.5px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.help-btn .h-ic{font-size:23px;color:#7cc4ff;line-height:1}
+.sheet textarea{width:100%;min-height:110px;padding:14px;border-radius:15px;border:1.5px solid var(--line);
+  background:#070c28;color:var(--txt);font-size:14.5px;font-family:inherit;font-weight:700;resize:vertical;outline:none}
+.sheet textarea:focus{border-color:var(--accent)}
+.back-btn{background:none;color:var(--cyan);font-weight:900;font-size:14.5px;padding:8px 0;min-height:40px}
+.star-row{display:flex;gap:6px;justify-content:center;padding:10px 0 4px}
+.star-row button{background:none;font-size:38px;padding:4px;min-height:52px;color:rgba(159,176,216,.4)}
+.star-row button.on{color:var(--gold);text-shadow:0 0 16px rgba(255,201,77,.7)}
+.reroll-btn{padding:8px 13px;border-radius:999px;background:rgba(157,107,255,.16);color:#c9a8ff;
+  border:1.5px solid rgba(157,107,255,.6);font-weight:900;font-size:12.5px;min-height:38px}
+@media(max-width:380px){
+  .event-side{width:96px;padding:10px 6px}
+  .event-side button{font-size:12.5px;padding:10px 8px}
+  .event-banner .eb-title{font-size:17.5px}
+  .event-banner .eb-thumb{width:58px;height:58px}
+  .help-grid{grid-template-columns:repeat(3,1fr)}
+  .help-btn{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="phone">
+  <div id="utilbar" hidden></div>
+  <main id="app"></main>
+  <nav id="tabs" hidden></nav>
+</div>
+<div id="overlay"></div>
+
+<script>
+"use strict";
+/* ---------- data ---------- */
+var LEAGUES=[
+ {name:"동네 PC방 대회",title:"PC방 고인물",place:"동네 PC방"},
+ {name:"지역 아마추어 리그",title:"아마추어 유망주",place:"동네 대회장"},
+ {name:"아카데미 리그",title:"아카데미 연습생",place:"팀 합숙소"},
+ {name:"국내 2부 리그",title:"2부 리그 프로",place:"작은 경기장"},
+ {name:"국내 1부 리그",title:"1부 리그 주전",place:"대형 아레나"},
+ {name:"아시아 컵",title:"국가대표 후보",place:"대표팀 훈련장"},
+ {name:"월드 챔피언십 예선",title:"아시아 챔피언",place:"해외 경기장"},
+ {name:"월드 챔피언십 결승",title:"월드챔피언",place:"월드 결승 무대"}
+];
+var POSITIONS=[
+ {id:"dealer",name:"딜러",icon:"🎯",desc:"화력 담당",bonus:{aim:4,reflex:2}},
+ {id:"tanker",name:"탱커",icon:"🛡️",desc:"앞라인 버티기",bonus:{hp:4,mental:2}},
+ {id:"support",name:"서포터",icon:"💚",desc:"팀을 살리는 손",bonus:{strategy:4,mental:2}},
+ {id:"jungle",name:"정글러",icon:"🌿",desc:"맵 전체를 읽는 눈",bonus:{strategy:3,reflex:3}},
+ {id:"sniper",name:"스나이퍼",icon:"🔭",desc:"한 발의 집중력",bonus:{aim:5,mental:1}}
+];
+var STATS=[
+ {id:"reflex",name:"반응속도",icon:"⚡",color:"#1ee6ff"},
+ {id:"aim",name:"에임",icon:"🎯",color:"#ff3ea5"},
+ {id:"strategy",name:"전략",icon:"🧠",color:"#5cb8ff"},
+ {id:"mental",name:"멘탈",icon:"🔥",color:"#9d6bff"},
+ {id:"hp",name:"체력",icon:"💪",color:"#2ee6a8"}
+];
+var EQUIP=[
+ {id:"keyboard",name:"키보드",icon:"⌨️",grades:["동네 PC방 키보드","기계식 청축","프로 게이밍 키보드","레전드 커스텀 키보드"]},
+ {id:"mouse",name:"마우스",icon:"🖱️",grades:["기본 마우스","무선 게이밍 마우스","초경량 프로 마우스","레전드 시그니처 마우스"]},
+ {id:"headset",name:"헤드셋",icon:"🎧",grades:["PC방 헤드셋","노이즈캔슬링 헤드셋","대회용 헤드셋","레전드 오디오 헤드셋"]},
+ {id:"chair",name:"게이밍 의자",icon:"🪑",grades:["플라스틱 의자","쿠션 의자","프로 게이밍 체어","레전드 챔피언 체어"]}
+];
+var GRADE_NAMES=["일반","고급","희귀","레전드"];
+var GRADE_COLORS=["#9fb0d8","#2ee6a8","#9d6bff","#ffc94d"];
+var OPP_A=["번개","새벽","폭풍","그림자","불꽃","얼음","질풍","무적","황금","심야","폭주","고요한","날쌘","묵직한","반짝이는","잠자는"];
+var OPP_B=["늑대","매","호랑이","여우","용","곰","독수리","표범","기사","해적","닌자","로봇","유령","왕","검사","사수"];
+var CHOICE_POOL=[
+ {q:"결승 전날 밤, 어떻게 보낼까?",opts:[
+   {ic:"🌙",t:"밤샘 연습",d:"마지막까지 손을 푼다",g:"에임 +2",fx:{aim:2}},
+   {ic:"😴",t:"푹 자기",d:"컨디션이 곧 실력",g:"멘탈 +2",fx:{mental:2}},
+   {ic:"📺",t:"상대 경기 복기",d:"약점을 찾아낸다",g:"전략 +2",fx:{strategy:2}}]},
+ {q:"팬이 응원 메시지를 보냈다!",opts:[
+   {ic:"💬",t:"답장하기",d:"팬과 가까워진다",g:"팬 +120",fx:{fans:120}},
+   {ic:"🎥",t:"짧은 방송 켜기",d:"소통 방송 30분",g:"코인 +150",fx:{coin:150}},
+   {ic:"🏋️",t:"훈련에 집중",d:"결과로 보여준다",g:"반응속도 +2",fx:{reflex:2}}]},
+ {q:"장비에서 이상한 소리가 난다",opts:[
+   {ic:"🔧",t:"직접 점검하기",d:"꼼꼼히 살펴본다",g:"전략 +1 · 코인 +60",fx:{strategy:1,coin:60}},
+   {ic:"🛒",t:"새 부품 주문",d:"투자라고 생각하자",g:"에임 +2",fx:{aim:2}},
+   {ic:"🧘",t:"스트레칭 하기",d:"몸부터 챙긴다",g:"체력 +2",fx:{hp:2}}]},
+ {q:"코치가 특별 훈련을 제안했다",opts:[
+   {ic:"⚡",t:"반응속도 훈련",d:"0.1초를 줄인다",g:"반응속도 +2",fx:{reflex:2}},
+   {ic:"🧠",t:"전술 공부",d:"판 전체를 읽는다",g:"전략 +2",fx:{strategy:2}},
+   {ic:"🏃",t:"체력 단련",d:"후반에도 흔들림 없이",g:"체력 +2",fx:{hp:2}}]},
+ {q:"라이벌이 도발 메시지를 보냈다",opts:[
+   {ic:"🔥",t:"정면 승부 선언",d:"팬들이 열광한다",g:"팬 +150",fx:{fans:150}},
+   {ic:"😌",t:"쿨하게 무시",d:"멘탈이 단단해진다",g:"멘탈 +2",fx:{mental:2}},
+   {ic:"🎯",t:"연습량 늘리기",d:"말보다 실력으로",g:"에임 +2",fx:{aim:2}}]},
+ {q:"쉬는 날, 무엇을 할까?",opts:[
+   {ic:"🍜",t:"맛집 탐방",d:"잘 먹어야 잘한다",g:"체력 +2",fx:{hp:2}},
+   {ic:"🎮",t:"다른 게임 즐기기",d:"새로운 감각을 얻는다",g:"반응속도 +1 · 멘탈 +1",fx:{reflex:1,mental:1}},
+   {ic:"📱",t:"팬 소통 방송",d:"일상을 공유한다",g:"팬 +100 · 코인 +80",fx:{fans:100,coin:80}}]},
+ {cat:"위기",q:"손목이 찌릿하게 아프다. 내일 경기인데…",opts:[
+   {ic:"🏥",t:"병원 다녀오기",d:"무리하지 않는 게 프로",g:"체력 +3",fx:{hp:3}},
+   {ic:"🧊",t:"찜질하고 가볍게 연습",d:"감각만 유지한다",g:"체력 +1 · 에임 +1",fx:{hp:1,aim:1}},
+   {ic:"💪",t:"그냥 풀 연습 강행",d:"오늘만 버티자",g:"에임 +3",fx:{aim:3}}]},
+ {cat:"경기",q:"새 패치로 메타가 완전히 바뀌었다!",opts:[
+   {ic:"🧪",t:"새 조합 실험하기",d:"먼저 적응하는 사람이 이긴다",g:"전략 +3",fx:{strategy:3}},
+   {ic:"📊",t:"상위권 경기 분석",d:"데이터부터 모은다",g:"전략 +2 · 반응속도 +1",fx:{strategy:2,reflex:1}},
+   {ic:"🎯",t:"내 주특기 더 파기",d:"메타가 뭐든 내 플레이로",g:"에임 +2 · 멘탈 +1",fx:{aim:2,mental:1}}]},
+ {cat:"팬",q:"내 하이라이트 클립이 갑자기 바이럴됐다!",opts:[
+   {ic:"🎬",t:"후속 영상 올리기",d:"물 들어올 때 노 젓기",g:"팬 +260",fx:{fans:260}},
+   {ic:"🙏",t:"감사 인사 글 쓰기",d:"겸손한 모습이 더 좋다",g:"팬 +150 · 멘탈 +1",fx:{fans:150,mental:1}},
+   {ic:"🏋️",t:"훈련 영상 찍기",d:"실력으로 증명한다",g:"팬 +100 · 코인 +120",fx:{fans:100,coin:120}}]},
+ {cat:"일상",q:"부모님이 응원하러 경기장에 오신다고 한다",opts:[
+   {ic:"💐",t:"좋은 자리 예약하기",d:"가장 잘 보이는 곳으로",g:"멘탈 +3",fx:{mental:3}},
+   {ic:"🍽️",t:"경기 후 식사 약속",d:"이기고 맛있게 먹자",g:"체력 +2 · 멘탈 +1",fx:{hp:2,mental:1}},
+   {ic:"🎥",t:"부모님께 방송 보여드리기",d:"내 세계를 소개한다",g:"팬 +80 · 멘탈 +2",fx:{fans:80,mental:2}}]},
+ {cat:"팀",q:"팀 회식 자리, 주장 형이 고민 상담을 청했다",opts:[
+   {ic:"🍻",t:"끝까지 이야기 듣기",d:"팀워크가 쌓인다",g:"멘탈 +2 · 전략 +1",fx:{mental:2,strategy:1}},
+   {ic:"🏠",t:"일찍 귀가해 휴식",d:"내일 훈련이 먼저",g:"체력 +3",fx:{hp:3}},
+   {ic:"🎤",t:"노래방에서 분위기 띄우기",d:"팀의 에너자이저",g:"팬 +60 · 멘탈 +2",fx:{fans:60,mental:2}}]},
+ {cat:"위기",q:"3연패 슬럼프… 손이 예전 같지 않다",opts:[
+   {ic:"📓",t:"복기 노트 처음부터 읽기",d:"기본으로 돌아간다",g:"전략 +2 · 멘탈 +1",fx:{strategy:2,mental:1}},
+   {ic:"🌳",t:"하루 완전히 쉬기",d:"머리를 비우는 것도 훈련",g:"멘탈 +3",fx:{mental:3}},
+   {ic:"🥊",t:"연습 경기 10판 돌리기",d:"양으로 슬럼프를 뚫는다",g:"반응속도 +2 · 에임 +1",fx:{reflex:2,aim:1}}]},
+ {cat:"스폰서",q:"게이밍 기어 브랜드에서 협찬 제안이 왔다",opts:[
+   {ic:"🤝",t:"협찬 받기",d:"장비도, 인지도도 업",g:"코인 +320",fx:{coin:320}},
+   {ic:"📸",t:"제품 리뷰 방송 하기",d:"팬들과 함께 언박싱",g:"코인 +180 · 팬 +120",fx:{coin:180,fans:120}},
+   {ic:"🚫",t:"경기에만 집중하기",d:"아직은 때가 아니다",g:"멘탈 +2 · 에임 +1",fx:{mental:2,aim:1}}]},
+ {cat:"경기",q:"올스타 투표 후보에 내 이름이 올랐다!",opts:[
+   {ic:"🗳️",t:"팬들에게 투표 부탁하기",d:"함께 만드는 올스타",g:"팬 +200",fx:{fans:200}},
+   {ic:"⭐",t:"올스타전 대비 연습",d:"쇼맨십도 실력이다",g:"반응속도 +2 · 팬 +80",fx:{reflex:2,fans:80}},
+   {ic:"😎",t:"담담하게 일상 유지",d:"흔들리지 않는 루틴",g:"멘탈 +2 · 체력 +1",fx:{mental:2,hp:1}}]},
+ {cat:"팬",q:"팬미팅에서 어린 팬이 사인을 부탁했다",opts:[
+   {ic:"✍️",t:"정성껏 사인하고 사진 찍기",d:"이 팬은 평생 간다",g:"팬 +180",fx:{fans:180}},
+   {ic:"🎁",t:"내 키캡 선물하기",d:"작은 선물의 큰 감동",g:"팬 +140 · 멘탈 +1",fx:{fans:140,mental:1}},
+   {ic:"💬",t:"프로 되는 법 조언하기",d:"꿈을 응원하는 선배",g:"팬 +100 · 전략 +1",fx:{fans:100,strategy:1}}]},
+ {cat:"팀",q:"코치가 새로운 전술을 시험해보자고 한다",opts:[
+   {ic:"🧩",t:"전술 연습에 올인",d:"팀의 새 무기가 된다",g:"전략 +3",fx:{strategy:3}},
+   {ic:"🗣️",t:"내 의견도 제안하기",d:"선수 시점의 아이디어",g:"전략 +2 · 멘탈 +1",fx:{strategy:2,mental:1}},
+   {ic:"🎯",t:"기존 플레이 다듬기",d:"완성도를 높인다",g:"에임 +2 · 반응속도 +1",fx:{aim:2,reflex:1}}]}
+];
+
+/* ---------- state (in-memory prototype) ---------- */
+var S=null;
+var ui={tab:"home",battle:null,choiceIdx:0,choiceDone:false,adChoiceUsed:false,offlineBase:240,offlineSince:Date.now(),attendClaimed:false,missionsClaimed:{},toastTimer:null,
+  rankTab:"season",rankJoined:true,rankShowAll:false,season:1,seasonSimUsed:false,hall:[],
+  attendDone:{2:true,3:true,4:true,5:true,6:true,7:true,8:true},giftHistory:[],eventTab:"attend",eventHideToday:false,
+  dealsBought:{},shopCounts:{},rating:0,rankId:"#PG"+Math.floor(1000+Math.random()*9000),
+  settings:{lang:"한국어",currency:"₩",bright:false,sound:true,notify:true}};
+var draft={nick:"",pos:"dealer",accent:"#1ee6ff"};
+
+function newState(){
+  var pos=POSITIONS.filter(function(p){return p.id===draft.pos})[0];
+  var stats={reflex:12,aim:12,strategy:12,mental:12,hp:12};
+  Object.keys(pos.bonus).forEach(function(k){stats[k]+=pos.bonus[k]});
+  return {
+    nick:draft.nick.trim()||"무명게이머",pos:pos,accent:draft.accent,
+    age:17,coin:350,trophy:0,ticket:0,fans:32,stage:0,stats:stats,
+    equip:{keyboard:0,mouse:0,headset:0,chair:0},
+    wins:0,losses:0,legacy:0,
+    missions:{match:0,upgrade:0,choice:0},
+    career:[{t:"PC방에서 첫 발을 떼다",d:"동네 PC방 대회에 출전 신청을 했다. 여기서부터 시작이다.",chip:"프로 데뷔"}]
+  };
+}
+function leagueIdx(){return Math.min(7,Math.floor(S.stage/8))}
+function isBoss(st){return st%8===7}
+function equipBonus(){var b=0;EQUIP.forEach(function(e){b+=S.equip[e.id]*6});return b}
+function power(){var t=equipBonus();STATS.forEach(function(s){t+=S.stats[s.id]});return t}
+function oppName(st){return OPP_A[(st*7+3)%OPP_A.length]+OPP_B[(st*11+5)%OPP_B.length]}
+function oppPower(st){return 58+st*13+(isBoss(st)?26:0)}
+function fmt(n){return n.toLocaleString("ko-KR")}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+
+/* ---------- character art (growth stages 1-9) ---------- */
+function charSrc(tier){return "assets/char-"+(tier+1)+".webp"} /* tier 0..7 leagues, 8 = legend */
+function oppTier(st){
+  if(isBoss(st))return Math.min(8,Math.floor(st/8)+1);
+  var t=(st*3+2)%8;
+  if(S&&t===leagueIdx())t=(t+3)%8;
+  return t;
+}
+function oppImg(st,cls){
+  var hue=(st*47)%140-70;
+  return '<img class="char '+(cls||"")+'" src="'+charSrc(oppTier(st))+'" alt="상대 선수 '+oppName(st)+'" style="filter:hue-rotate('+hue+'deg) saturate(1.1)">';
+}
+/* ---------- team color: recolor my character's uniform/trim ----------
+   Each stage art has its own accent hue; rotate only clearly saturated
+   pixels (uniform, trim, frame) to the chosen team hue so skin, hair
+   and eyes keep their colors. Result is cached per stage+color. */
+var TEAM_COLORS=[
+ {hex:"#1ee6ff",name:"시안",hue:187,ink:"#03222b"},
+ {hex:"#ff3ea5",name:"핑크",hue:332,ink:"#ffffff"},
+ {hex:"#9d6bff",name:"퍼플",hue:262,ink:"#ffffff"},
+ {hex:"#2ee6a8",name:"민트",hue:160,ink:"#03291c"},
+ {hex:"#ffc94d",name:"골드",hue:42,ink:"#3a2700"},
+ {hex:"#5cb8ff",name:"블루",hue:206,ink:"#03222b"}
+];
+var CHAR_ACCENT_HUE=[275,110,210,290,190,215,45,45,45]; /* stage 1..9 uniform accent */
+var teamArtCache={};
+function teamColor(hex){
+  for(var i=0;i<TEAM_COLORS.length;i++)if(TEAM_COLORS[i].hex===hex)return TEAM_COLORS[i];
+  return TEAM_COLORS[0];
+}
+function currentAccent(){return S?S.accent:draft.accent}
+function syncAccentVars(){
+  var tc=teamColor(currentAccent());
+  document.documentElement.style.setProperty("--accent",tc.hex);
+  document.documentElement.style.setProperty("--accent-ink",tc.ink);
+}
+function recolorArt(im,srcHue,tgtHue){
+  var scale=Math.min(1,640/im.naturalWidth);
+  var w=Math.max(1,Math.round(im.naturalWidth*scale)),h=Math.max(1,Math.round(im.naturalHeight*scale));
+  var cv=document.createElement("canvas");cv.width=w;cv.height=h;
+  var ctx=cv.getContext("2d");ctx.drawImage(im,0,0,w,h);
+  var data=ctx.getImageData(0,0,w,h),px=data.data;
+  var delta=((tgtHue-srcHue)%360+360)%360;
+  if(delta!==0){
+    for(var i=0;i<px.length;i+=4){
+      var r=px[i]/255,g=px[i+1]/255,b=px[i+2]/255;
+      var mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;
+      if(mx<=0.22||d===0)continue;
+      var sat=d/mx;
+      if(sat<=0.38)continue;
+      var hue;
+      if(mx===r)hue=60*(((g-b)/d)%6);else if(mx===g)hue=60*((b-r)/d+2);else hue=60*((r-g)/d+4);
+      if(hue<0)hue+=360;
+      var t=Math.min(1,(sat-0.38)/0.25)*Math.min(1,(mx-0.22)/0.18);
+      var nh=((hue+delta)%360)/60,ns=Math.min(1,sat*1.15);
+      var c=mx*ns,x=c*(1-Math.abs(nh%2-1)),m=mx-c,nr,ng,nb;
+      if(nh<1){nr=c;ng=x;nb=0}else if(nh<2){nr=x;ng=c;nb=0}else if(nh<3){nr=0;ng=c;nb=x}
+      else if(nh<4){nr=0;ng=x;nb=c}else if(nh<5){nr=x;ng=0;nb=c}else{nr=c;ng=0;nb=x}
+      px[i]=Math.round((r+((nr+m)-r)*t)*255);
+      px[i+1]=Math.round((g+((ng+m)-g)*t)*255);
+      px[i+2]=Math.round((b+((nb+m)-b)*t)*255);
+    }
+    ctx.putImageData(data,0,0);
+  }
+  return cv.toDataURL("image/webp",0.92);
+}
+function applyTeamArt(){
+  var hex=currentAccent(),tc=teamColor(hex);
+  document.querySelectorAll("img[data-mine]").forEach(function(img){
+    var tier=+img.dataset.mine,key=tier+"|"+hex;
+    if(teamArtCache[key]){
+      if(img.getAttribute("src")!==teamArtCache[key])img.src=teamArtCache[key];
+      return;
+    }
+    if(teamArtCache[key+"|loading"])return;
+    teamArtCache[key+"|loading"]=true;
+    var im=new Image();
+    im.onload=function(){
+      try{teamArtCache[key]=recolorArt(im,CHAR_ACCENT_HUE[tier],tc.hue)}
+      catch(e){teamArtCache[key]=charSrc(tier)}
+      delete teamArtCache[key+"|loading"];
+      if(currentAccent()===hex)applyTeamArt();
+    };
+    im.onerror=function(){delete teamArtCache[key+"|loading"]};
+    im.src=charSrc(tier);
+  });
+}
+function myImg(cls,tier,alt){
+  var t=(tier==null?leagueIdx():tier);
+  var src=teamArtCache[t+"|"+currentAccent()]||charSrc(t);
+  return '<img class="char '+(cls||"")+'" data-mine="'+t+'" src="'+src+'" alt="'+(alt||("내 선수 "+(S?esc(S.nick):"")))+'">';
+}
+
+/* ---------- helpers ---------- */
+var app=document.getElementById("app"),tabsEl=document.getElementById("tabs"),overlay=document.getElementById("overlay");
+function toast(msg){
+  var old=document.querySelector(".toast");if(old)old.remove();
+  var t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);
+  clearTimeout(ui.toastTimer);ui.toastTimer=setTimeout(function(){t.remove()},2600);
+}
+function offlineAmt(){return ui.offlineBase+Math.floor((Date.now()-ui.offlineSince)/1000)*2}
+function topbarHTML(){
+  var lg=LEAGUES[leagueIdx()];
+  return '<div class="topbar"><div class="avatar-mini">'+myImg()+'</div><div class="who">'
+    +'<div class="nick">'+esc(S.nick)+' <span style="color:var(--sub);font-size:12px;font-weight:800">'+S.pos.icon+' '+S.pos.name+' · '+S.age+'세</span></div>'
+    +'<div class="title">'+lg.title+' · 팬 '+fmt(S.fans)+'명</div></div></div>';
+}
+function missionDot(){return missionList().some(function(m){return m.done&&!ui.missionsClaimed[m.id]})||!ui.choiceDone}
+function renderTabs(){
+  var tabs=[["home","🏠","홈"],["growth","📈","성장"],["league","🏟️","대회"],["ranking","🏅","랭킹"],["mission","🎁","미션"],["career","📖","커리어"]];
+  tabsEl.hidden=false;
+  tabsEl.innerHTML=tabs.map(function(t){
+    var dot=(t[0]==="mission"&&missionDot())?'<span class="dot"></span>':"";
+    return '<button class="'+(ui.tab===t[0]?"on":"")+'" data-tab="'+t[0]+'"><span class="tic2">'+t[1]+'</span>'+t[2]+dot+'</button>';
+  }).join("");
+  tabsEl.querySelectorAll("button").forEach(function(b){b.onclick=function(){ui.tab=b.dataset.tab;render()}});
+}
+function render(){
+  syncAccentVars();
+  document.body.classList.toggle("bright",!!ui.settings.bright);
+  if(!S){document.getElementById("utilbar").hidden=true;renderCreate();return}
+  renderUtilbar();
+  renderTabs();
+  if(ui.tab==="home")renderHome();
+  else if(ui.tab==="growth")renderGrowth();
+  else if(ui.tab==="league")renderLeague();
+  else if(ui.tab==="ranking")renderRanking();
+  else if(ui.tab==="mission")renderMission();
+  else renderCareer();
+  applyTeamArt();
+  window.scrollTo(0,0);
+}
+function statRowsHTML(withButton){
+  return STATS.map(function(s){
+    var v=S.stats[s.id],pct=Math.min(100,v);
+    var btn="";
+    if(withButton){
+      var cost=statCost(s.id);
+      btn='<button class="up-btn" data-up="'+s.id+'" '+(S.coin<cost?"disabled":"")+'>+2 · 🪙'+fmt(cost)+'</button>';
+    }
+    return '<div class="stat-row"><span class="sic">'+s.icon+'</span><div class="smid">'
+      +'<div class="shead"><span class="sname">'+s.name+'<span class="lv">Lv.'+Math.floor(v/2)+'</span></span>'
+      +'<span class="spct" style="color:'+s.color+'">'+pct+'%</span></div>'
+      +'<div class="sbar"><div class="sfill" style="width:'+pct+'%;background:'+s.color+';box-shadow:0 0 10px '+s.color+'"></div></div></div>'
+      +btn+'</div>';
+  }).join("");
+}
+
+/* ---------- create ---------- */
+function renderCreate(){
+  tabsEl.hidden=true;
+  var tc=teamColor(draft.accent);
+  var strip="";
+  for(var i=0;i<8;i++)strip+='<div class="gs">'+myImg("",i,"성장 "+(i+1)+"단계 캐릭터")+'</div>';
+  app.innerHTML=
+   '<div class="intro-hero"><div class="stage-hero floaty" style="margin:0">'
+   +myImg("",0,"PC방 고인물 단계 캐릭터")
+   +'<div class="hero-tag">성장 1단계 · <b>PC방 고인물</b></div></div>'
+   +'<div class="growth-strip">'+strip+'</div>'
+   +'<p class="muted" style="margin:2px 0 0">리그가 오를 때마다 캐릭터도 함께 성장해요</p>'
+   +'<h1>PC방 알바생에서<br><em>월드챔피언</em>까지</h1>'
+   +'<p class="muted">하루 3분씩 키우는 e스포츠 커리어 방치형<br>내 선수를 만들고 첫 경기에 나가보세요.</p></div>'
+   +'<div class="label">닉네임</div>'
+   +'<input type="text" id="nick" maxlength="10" placeholder="예: 새벽늑대" value="'+esc(draft.nick)+'">'
+   +'<div class="label">포지션 선택</div><div class="pos-grid">'
+   +POSITIONS.map(function(p){return '<button class="pos-btn '+(draft.pos===p.id?"on":"")+'" data-pos="'+p.id+'"><span class="pic">'+p.icon+'</span>'+p.name+'</button>'}).join("")
+   +'</div><p class="muted" id="posdesc" style="margin:8px 2px 0"></p>'
+   +'<div class="label">팀 컬러 <span style="color:'+tc.hex+'">'+tc.name+'</span></div><div class="swatches">'
+   +TEAM_COLORS.map(function(c){return '<button class="swatch '+(draft.accent===c.hex?"on":"")+'" data-accent="'+c.hex+'" style="background:'+c.hex+';--sw:'+c.hex+'" aria-label="팀 컬러 '+c.name+'" aria-pressed="'+(draft.accent===c.hex)+'"></button>'}).join("")
+   +'</div><div style="height:24px"></div>'
+   +'<button class="big-btn" id="start">선수 만들기 · 첫 경기로 🎮</button>'
+   +'<p class="muted" style="text-align:center;margin-top:12px">프로토타입이라 진행 상황은 이 화면을 열어둔 동안만 유지돼요.</p>';
+  var desc=function(){var p=POSITIONS.filter(function(x){return x.id===draft.pos})[0];
+    document.getElementById("posdesc").textContent=p.icon+" "+p.name+" — "+p.desc+" (시작 능력치 보너스)";};
+  desc();
+  document.getElementById("nick").oninput=function(e){draft.nick=e.target.value};
+  app.querySelectorAll("[data-pos]").forEach(function(b){b.onclick=function(){draft.pos=b.dataset.pos;renderCreate()}});
+  app.querySelectorAll("[data-accent]").forEach(function(b){b.onclick=function(){
+    draft.accent=b.dataset.accent;
+    syncAccentVars();
+    renderCreate();
+  }});
+  applyTeamArt();
+  document.getElementById("start").onclick=function(){
+    S=newState();ui.tab="home";render();
+    toast("🎉 "+S.nick+" 선수 데뷔! 오프라인 보상부터 받아보세요");
+  };
+}
+
+/* ---------- home ---------- */
+function renderHome(){
+  var lg=LEAGUES[leagueIdx()],st=S.stage,boss=isBoss(st);
+  var choice=CHOICE_POOL[ui.choiceIdx%CHOICE_POOL.length];
+  var b=ui.battle;
+  var myHP=b?b.myHP:100,opHP=b?b.opHP:100;
+  var pct=Math.round((st%8)/8*100);
+  var offlineReady=offlineAmt()>=40&&!b;
+
+  var html='<div class="greet"><div class="gthumb">'+myImg()+'</div><div>'
+    +'<h1>안녕하세요,<br>'+esc(S.nick)+'님!</h1>'
+    +'<p>오늘도 성장할 준비 됐어요 🔥</p></div></div>'
+
+   +'<div class="stage-hero floaty">'+myImg()
+   +'<div class="hero-tag">'+lg.place+' · <b>'+lg.name+'</b></div>'
+   +'<div class="hero-fans">💗 팬 '+fmt(S.fans)+'명</div></div>'
+
+   +'<div class="card"><div class="grade-head">현재 리그 <span class="chip">'+lg.name+'</span>'
+   +'<span style="margin-left:auto">'+S.pos.icon+' '+S.pos.name+' · '+S.age+'세</span></div>'
+   +'<div class="grade-big">등급: '+lg.title+'</div>'
+   +'<div class="progress-row"><div class="progress-line"><div style="width:'+pct+'%"></div></div><span class="pct">'+pct+'%</span></div>'
+   +'<p class="muted" style="margin:2px 0 14px">스테이지 '+(st+1)+' / 64 · 다음 승급까지 '+(8-(st%8))+'경기 · 전투력 <b style="color:var(--cyan)">'+power()+'</b></p>'
+   +(b?'':'<button class="big-btn" id="fight">'+(boss?"👑 보스전 도전하기":"바로 플레이 ▶")+'</button>')
+   +'</div>'
+
+   +'<div class="card'+(boss?" pink":"")+'"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">'
+   +'<b style="font-size:15.5px">'+(boss?"👑 보스전":"⚔️ 스테이지 "+(st+1))+' · '+lg.name+'</b>'
+   +'<span class="muted" style="font-weight:900">'+(st%8+1)+' / 8</span></div>'
+   +'<div class="vs-row"><div class="fighter" id="fighter-me"><div class="fimg">'+myImg()+'</div>'
+   +'<div class="fname">'+esc(S.nick)+'</div><div class="fpow">전투력 '+power()+'</div>'
+   +'<div class="hpbar"><div class="hpfill" id="myhp" style="width:'+myHP+'%;background:linear-gradient(90deg,#0fb8d8,#1ee6ff)"></div></div></div>'
+   +'<div class="vs-badge">VS</div>'
+   +'<div class="fighter opp" id="fighter-opp"><div class="fimg">'+oppImg(st)+'</div>'
+   +'<div class="fname">'+oppName(st)+(boss?" 👑":"")+'</div><div class="fpow">전투력 '+oppPower(st)+'</div>'
+   +'<div class="hpbar"><div class="hpfill" id="ophp" style="width:'+opHP+'%;background:linear-gradient(90deg,#ff6b6b,#ff3ea5)"></div></div></div></div>'
+   +'<p class="muted" style="text-align:center;margin:13px 0 0">'+(power()>=oppPower(st)?"💡 전투력이 앞서요. 자신 있게 붙어보세요!":"💡 상대가 조금 강해요. 성장 탭에서 강화하면 유리해져요.")+'</p>'
+   +(b?'<div style="height:13px"></div><div class="battle-log" id="blog">'+b.log+'</div>':"")
+   +'</div>'
+
+   +'<button class="card home-rank" id="home-rank" style="margin-bottom:12px"><span style="font-size:28px">🏅</span>'
+   +'<span class="hr-mid"><b style="font-size:15px">시즌 '+ui.season+' 랭킹</b> '+tierBadgeHTML(rankScore())
+   +'<span class="muted" style="display:block;margin-top:4px">'
+   +(ui.rankJoined?"현재 "+fmt(myRank(rankScore()))+"위 · "+fmt(rankScore())+"점 · "+seasonLeftText():"랭킹 참여 꺼짐 · 켜면 시즌 보상을 받아요")
+   +'</span></span><span style="color:var(--cyan);font-weight:900;font-size:18px">›</span></button>'
+
+   +'<div class="tiles">'
+   +'<button class="tile '+(offlineReady?"ready":"")+'" id="tile-offline"><span class="tic3">🎁</span>'
+   +'<div class="tt2">오늘 접속 보상</div><div class="td2">연습 수익 <b>🪙 <span id="offline-amt">'+fmt(offlineAmt())+'</span></b>'
+   +(offlineReady?" · 받기 가능!":" · 쌓이는 중")+'</div></button>'
+   +'<button class="tile" id="tile-attend"><span class="tic3">📅</span>'
+   +'<div class="tt2">출석 보상</div><div class="td2">'+(ui.attendClaimed?"오늘 보상 받았어요 ✓":"<b>🪙 200</b> · 수령 가능")+'</div></button>'
+   +'</div>';
+
+  if(!ui.choiceDone){
+    html+='<h2 class="sec">🃏 오늘의 <span class="cyan">선택 카드</span> <span class="muted" style="font-size:12px;font-weight:900">'+((ui.choiceIdx%CHOICE_POOL.length)+1)+' / '+CHOICE_POOL.length+'</span></h2><div class="card" style="margin-bottom:0">'
+      +'<span class="chip purple">'+(choice.cat||"일상")+'</span>'
+      +'<button class="reroll-btn" id="choice-reroll" style="float:right">🎟️ 리롤 · '+fmt(S.ticket)+'장</button>'
+      +'<div style="clear:both;height:9px"></div>'
+      +'<b style="font-size:15.5px">'+choice.q+'</b><div style="height:12px"></div><div class="choice-grid">'
+      +choice.opts.map(function(o,i){return '<button class="choice" data-choice="'+i+'"><span class="ic">'+o.ic+'</span><span><span class="ct">'+o.t+'</span><div class="cd">'+o.d+'</div></span><span class="cg">'+o.g+'</span></button>'}).join("")
+      +'</div></div>';
+  }else if(!ui.adChoiceUsed){
+    html+='<div class="card" style="display:flex;align-items:center;gap:12px"><div style="font-size:26px">🃏</div>'
+      +'<div style="flex:1"><b>선택 카드 한 장 더?</b><div class="muted">광고를 보면 오늘 카드가 한 번 더 열려요 (선택)</div></div>'
+      +'<button class="small-btn" id="ad-choice" style="background:var(--purple);color:#fff">광고 보기</button></div>';
+  }
+
+  html+='<h2 class="sec">캐릭터 <span class="cyan">스탯</span></h2><div class="card">'
+    +statRowsHTML(false)
+    +'<div style="height:13px"></div><button class="ghost-btn" id="go-growth">📈 코인으로 강화하러 가기</button></div>';
+
+  app.innerHTML=html;
+
+  document.getElementById("tile-offline").onclick=function(){
+    if(offlineAmt()>=40&&!ui.battle)claimOffline(false);
+    else toast("💤 연습 수익이 쌓이는 중이에요 (🪙 "+fmt(offlineAmt())+")");
+  };
+  document.getElementById("tile-attend").onclick=function(){ui.tab="mission";render()};
+  document.getElementById("home-rank").onclick=function(){ui.tab="ranking";render()};
+  var fight=document.getElementById("fight");
+  if(fight)fight.onclick=startBattle;
+  app.querySelectorAll("[data-choice]").forEach(function(btn){btn.onclick=function(){pickChoice(+btn.dataset.choice)}});
+  var reroll=document.getElementById("choice-reroll");
+  if(reroll)reroll.onclick=function(){
+    if(S.ticket<=0){toast("🎟️ 리롤권이 없어요 · 이벤트 출석 선물에서 받아보세요");return}
+    S.ticket--;ui.choiceIdx++;render();
+    toast("🎟️ 리롤권 1장 사용 · 새 선택 카드예요 (남은 "+S.ticket+"장)");
+  };
+  var adc=document.getElementById("ad-choice");
+  if(adc)adc.onclick=function(){showAd(function(){ui.adChoiceUsed=true;ui.choiceDone=false;ui.choiceIdx++;render();toast("🃏 새 선택 카드가 열렸어요")})};
+  document.getElementById("go-growth").onclick=function(){ui.tab="growth";render()};
+}
+function claimOffline(doubled){
+  var amt=offlineAmt()*(doubled?2:1);
+  S.coin+=amt;ui.offlineBase=0;ui.offlineSince=Date.now();
+  render();
+  if(!doubled){
+    showModal('<div class="big-ic">🪙</div><h3>+'+fmt(amt)+' 코인 획득!</h3>'
+      +'<p class="muted">광고를 보면 방금 받은 보상을 한 번 더 받을 수 있어요.<br>안 봐도 진행에는 문제없어요.</p>'
+      +'<button class="big-btn purple" id="m-ad">📺 광고 보고 '+fmt(amt)+' 코인 더 받기</button>'
+      +'<div style="height:9px"></div><button class="ghost-btn" id="m-close">괜찮아요</button>');
+    document.getElementById("m-close").onclick=function(){closeModal();render()};
+    document.getElementById("m-ad").onclick=function(){showAd(function(){S.coin+=amt;render();toast("🪙 광고 보상 +"+fmt(amt)+" 코인")})};
+  }
+}
+function pickChoice(i){
+  var o=CHOICE_POOL[ui.choiceIdx%CHOICE_POOL.length].opts[i];
+  Object.keys(o.fx).forEach(function(k){
+    if(k==="coin")S.coin+=o.fx[k];
+    else if(k==="fans")S.fans+=o.fx[k];
+    else S.stats[k]+=o.fx[k];
+  });
+  ui.choiceDone=true;S.missions.choice++;
+  render();toast(o.ic+" "+o.t+" — "+o.g);
+}
+
+/* ---------- battle ---------- */
+function startBattle(){
+  var st=S.stage,my=power(),op=oppPower(st);
+  ui.battle={myHP:100,opHP:100,log:"⚔️ <b>"+esc(S.nick)+"</b> vs <b>"+oppName(st)+"</b> 경기 시작!<br>",turn:0};
+  renderHome();
+  var iv=setInterval(function(){
+    var b=ui.battle;if(!b){clearInterval(iv);return}
+    b.turn++;
+    var myDmg=Math.max(4,Math.round((my/op)*11+(Math.random()*8-2)));
+    var opDmg=Math.max(3,Math.round((op/my)*10+(Math.random()*8-3)));
+    var crit=Math.random()<0.18;
+    if(crit)myDmg=Math.round(myDmg*1.7);
+    b.opHP=Math.max(0,b.opHP-myDmg);
+    var lines=["🎯 정확한 에임!","⚡ 번개 같은 반응!","🧠 빈틈을 파고들었다!","🔥 과감한 진입!"];
+    b.log+=lines[b.turn%lines.length]+" 상대에게 <b>-"+myDmg+"</b>"+(crit?" 크리티컬!":"")+"<br>";
+    var oppEl=document.getElementById("fighter-opp"),meEl=document.getElementById("fighter-me");
+    if(oppEl){oppEl.classList.remove("hit");void oppEl.offsetWidth;oppEl.classList.add("hit")}
+    if(b.opHP>0){
+      b.myHP=Math.max(0,b.myHP-opDmg);
+      b.log+="💥 상대의 반격 <b>-"+opDmg+"</b><br>";
+      if(meEl){meEl.classList.remove("hit");void meEl.offsetWidth;meEl.classList.add("hit")}
+    }
+    var logEl=document.getElementById("blog"),myEl=document.getElementById("myhp"),opEl=document.getElementById("ophp");
+    if(logEl){logEl.innerHTML=b.log;logEl.scrollTop=logEl.scrollHeight}
+    if(myEl)myEl.style.width=b.myHP+"%";
+    if(opEl)opEl.style.width=b.opHP+"%";
+    if(b.opHP<=0||b.myHP<=0||b.turn>=14){
+      clearInterval(iv);
+      var win=b.opHP<=0||(b.myHP>b.opHP);
+      setTimeout(function(){finishBattle(win)},650);
+    }
+  },620);
+}
+function finishBattle(win){
+  var st=S.stage,boss=isBoss(st),prevLeague=leagueIdx(),prevTier=tierOf(rankScore());
+  ui.battle=null;S.missions.match++;
+  if(win){
+    S.wins++;
+    var coin=90+st*16+(boss?220:0),fans=14+st*4+(boss?90:0);
+    S.coin+=coin;S.fans+=fans;
+    var trophyGain=boss?2:0;S.trophy+=trophyGain;
+    var promoted=false,champion=false;
+    if(st<63){S.stage++;promoted=leagueIdx()>prevLeague}
+    else champion=true;
+    if(promoted){
+      var lg=LEAGUES[leagueIdx()];
+      S.career.unshift({t:lg.title+" 승급!",d:lg.name+"에 진출했다. 유니폼도, 상대도 한 단계 위로.",chip:"승급"});
+      ui.choiceDone=false;ui.choiceIdx++;
+    }
+    var newTier=tierOf(rankScore()),tierUp=newTier!==prevTier;
+    if(champion)S.career.unshift({t:"월드챔피언 달성!",d:"PC방에서 시작해 세계 정상에 올랐다. 커리어 탭에서 명예의 전당에 등록할 수 있다.",chip:"MVP"});
+    if(boss&&!champion)S.career.unshift({t:oppName(st)+" 격파",d:LEAGUES[prevLeague].name+" 보스전을 이겼다. 트로피 +2",chip:"보스전"});
+    render();
+    showModal('<div class="mchar">'+myImg("",champion?8:leagueIdx(),"승리한 내 선수")+'</div>'
+      +'<h3>'+(champion?"🏆 월드챔피언!":promoted?"🎉 "+LEAGUES[leagueIdx()].title+" 승급!":boss?"👑 보스전 승리!":"🎉 승리!")+'</h3>'
+      +'<p class="muted">'+oppName(st)+'을(를) 꺾었어요.<br>🪙 +'+fmt(coin)+' 코인 · 팬 +'+fmt(fans)+'명'+(trophyGain?" · 🏆 트로피 +"+trophyGain:"")
+      +(promoted?"<br>캐릭터가 <b style='color:var(--cyan)'>"+LEAGUES[leagueIdx()].title+"</b> 모습으로 성장했어요! 새 선택 카드도 열렸어요 🃏":"")
+      +(tierUp?"<br>🏅 랭킹 티어 승급! <b style='color:"+newTier.color+"'>"+newTier.icon+" "+newTier.name+" 티어</b> · 현재 "+fmt(myRank(rankScore()))+"위":"")+'</p>'
+      +'<button class="big-btn" id="m-close">계속하기</button>');
+    document.getElementById("m-close").onclick=function(){closeModal();render()};
+  }else{
+    S.losses++;
+    var consolation=35+st*5;S.coin+=consolation;
+    render();
+    showModal('<div class="big-ic">📓</div><h3>아쉽게 패배…</h3>'
+      +'<p class="muted">복기 노트에 배운 점을 적었어요. 참가 보상 🪙 +'+fmt(consolation)+'<br>강화하고 다시 붙으면 이길 수 있어요.</p>'
+      +'<button class="big-btn purple" id="m-ad">📺 광고 보고 멘탈 회복 + 즉시 재도전</button>'
+      +'<div style="height:9px"></div><button class="ghost-btn" id="m-growth">📈 강화하러 가기</button>'
+      +'<div style="height:9px"></div><button class="ghost-btn" id="m-close">닫기</button>');
+    document.getElementById("m-close").onclick=function(){closeModal();render()};
+    document.getElementById("m-growth").onclick=function(){closeModal();ui.tab="growth";render()};
+    document.getElementById("m-ad").onclick=function(){showAd(function(){S.stats.mental+=1;render();toast("🔥 멘탈 +1 회복! 다시 도전해보세요")})};
+  }
+}
+
+/* ---------- growth ---------- */
+function statCost(id){return 60+S.stats[id]*7}
+function equipCost(e){var lv=S.equip[e.id];return lv>=3?null:[220,650,1600][lv]}
+function renderGrowth(){
+  var html=topbarHTML()
+   +'<div class="stage-hero">'+myImg()
+   +'<div class="hero-tag">성장 '+(leagueIdx()+1)+'단계 · <b>'+LEAGUES[leagueIdx()].title+'</b></div>'
+   +'<div class="hero-fans">⚔️ 전투력 '+power()+'</div></div>'
+   +'<h2 class="sec" style="margin-top:4px">캐릭터 <span class="cyan">스탯</span></h2>'
+   +'<p class="muted" style="margin:0 2px 10px">강화는 항상 성공해요. 실패·하락은 없어요.</p>'
+   +'<div class="card">'+statRowsHTML(true)+'</div>'
+   +'<h2 class="sec">🎒 장비 <span class="cyan">업그레이드</span></h2>'
+   +'<p class="muted" style="margin:0 2px 10px">뽑기 없이 코인으로 확정 구매해요. 등급이 오르면 전투력 +6.</p>'
+   +'<div class="equip-grid">'
+   +EQUIP.map(function(e){
+      var lv=S.equip[e.id],cost=equipCost(e);
+      return '<button class="equip" data-equip="'+e.id+'" '+(cost===null||S.coin<cost?"disabled style=opacity:.55":"")+'>'
+        +'<span class="chip" style="background:'+GRADE_COLORS[lv]+';color:#0a1030">'+GRADE_NAMES[lv]+'</span>'
+        +'<div class="eic" style="margin-top:8px">'+e.icon+'</div><div class="en">'+e.grades[lv]+'</div>'
+        +'<div class="eg" style="color:'+GRADE_COLORS[lv]+'">전투력 +'+(lv*6)+'</div>'
+        +'<div class="ec">'+(cost===null?"최고 등급 달성 🏆":"업그레이드 <b>🪙 "+fmt(cost)+"</b>")+'</div></button>';
+    }).join("")+'</div>'
+   +'<p class="muted" style="margin-top:12px">코인이 부족하면 홈에서 경기를 돌리거나 접속 보상을 받아보세요. 자리가 비어 있는 동안에도 연습 수익이 쌓여요.</p>';
+  app.innerHTML=html;
+  app.querySelectorAll("[data-up]").forEach(function(b){b.onclick=function(){
+    var id=b.dataset.up,cost=statCost(id);
+    if(S.coin<cost)return;
+    S.coin-=cost;S.stats[id]+=2;S.missions.upgrade++;
+    render();toast("📈 "+STATS.filter(function(s){return s.id===id})[0].name+" +2 (전투력 "+power()+")");
+  }});
+  app.querySelectorAll("[data-equip]").forEach(function(b){b.onclick=function(){
+    var e=EQUIP.filter(function(x){return x.id===b.dataset.equip})[0],cost=equipCost(e);
+    if(cost===null||S.coin<cost)return;
+    S.coin-=cost;S.equip[e.id]++;S.missions.upgrade++;
+    render();toast(e.icon+" "+e.grades[S.equip[e.id]]+" 장착! 전투력 +6");
+  }});
+}
+
+/* ---------- league ---------- */
+function renderLeague(){
+  var st=S.stage,lg=LEAGUES[leagueIdx()],bossStage=leagueIdx()*8+7;
+  var html=topbarHTML()
+   +'<h2 class="sec" style="margin-top:2px;text-align:center;font-size:22px">대회</h2>'
+   +'<p class="muted" style="text-align:center;margin:0 0 14px;color:var(--cyan);font-weight:900">시즌 대회 참가하기</p>'
+   +'<div class="card pink"><div style="display:flex;align-items:center;gap:10px">'
+   +'<span style="font-size:30px">🏆</span><b style="font-size:18px">'+lg.name+(isBoss(st)?" · 보스전":"")+'</b></div>'
+   +'<div style="margin:10px 0"><span class="chip">스테이지 '+(st+1)+' / 64</span> '
+   +'<span class="chip purple">보스까지 '+(bossStage-st)+'경기</span></div>'
+   +'<p class="muted" style="margin:0 0 14px">다음 상대 <b style="color:var(--txt)">'+oppName(st)+'</b> · 전투력 '+oppPower(st)
+   +' · 승리 보상 🪙 '+fmt(90+st*16+(isBoss(st)?220:0))+(isBoss(st)?" · 🏆 트로피 +2":"")+'</p>'
+   +'<button class="big-btn pink" id="go-fight">참가하기</button></div>'
+   +'<div class="card"><b style="font-size:15.5px">리그 기록</b>'
+   +'<p class="muted" style="margin:6px 0 0">통산 '+S.wins+'승 '+S.losses+'패 · 팬 '+fmt(S.fans)+'명 · 전투력 <b style="color:var(--cyan)">'+power()+'</b></p></div>'
+   +'<h2 class="sec">🏟️ 대회 <span class="cyan">사다리</span></h2>'
+   +'<p class="muted" style="margin:0 2px 4px">총 64스테이지 · 8개 리그. 각 리그 마지막은 보스전이에요.</p>';
+  for(var l=0;l<8;l++){
+    var L=LEAGUES[l];
+    html+='<div class="league-head">'+(l===leagueIdx()?"▶ ":"")+L.name+'<span class="chip">'+L.title+'</span></div><div class="ladder">';
+    for(var i=0;i<8;i++){
+      var s=l*8+i,boss=isBoss(s);
+      var cls=s<S.stage?"done":s===S.stage?"now":"";
+      html+='<div class="node '+cls+(boss?" boss":"")+'"><div class="nimg">'+oppImg(s)+'</div>'
+        +'<div><div class="nname">'+oppName(s)+(boss?" 👑 보스전":"")+'</div>'
+        +'<div class="nsub">스테이지 '+(s+1)+' · 전투력 '+oppPower(s)+(boss?" · 승리 시 트로피 +2":"")+'</div></div>'
+        +'<div class="nright">'+(s<S.stage?"✓ 클리어":s===S.stage?"도전 중":"")+'</div></div>';
+    }
+    html+='</div>';
+  }
+  app.innerHTML=html;
+  document.getElementById("go-fight").onclick=function(){ui.tab="home";render()};
+}
+
+/* ---------- ranking & season rewards (concept) ---------- */
+var RANK_PARTICIPANTS=1731;
+var TIERS=[
+ {name:"챌린저",icon:"👑",min:2900,color:"#ff3ea5",desc:"서버 최정상, 시즌 챔피언 후보"},
+ {name:"다이아",icon:"💎",min:2600,color:"#5cb8ff",desc:"프로 중의 프로"},
+ {name:"플래티넘",icon:"🛡️",min:2300,color:"#2ee6a8",desc:"상위권 고정 멤버"},
+ {name:"골드",icon:"🥇",min:1900,color:"#ffc94d",desc:"리그에서 인정받는 실력"},
+ {name:"실버",icon:"🥈",min:1400,color:"#c9d6f5",desc:"성장 궤도에 오른 선수"},
+ {name:"브론즈",icon:"🥉",min:0,color:"#eda76a",desc:"모든 전설의 시작"}
+];
+var SEASON_REWARDS=[
+ {label:"1위 · 시즌 챔피언",maxRank:1,coin:5000,trophy:30,extra:"챌린저 프레임 + 칭호 '시즌 챔피언' + 명예의 전당 등록"},
+ {label:"2~3위",maxRank:3,coin:3000,trophy:20,extra:"그랜드마스터·마스터 프레임 + 칭호 '시즌 포디움'"},
+ {label:"4~10위",maxRank:10,coin:1500,trophy:10,extra:"다이아몬드 프레임 + 칭호 'TOP 10'"},
+ {label:"상위 10%",maxRank:173,coin:700,trophy:5,extra:"플래티넘 프레임"},
+ {label:"상위 30%",maxRank:519,coin:350,trophy:2,extra:"골드 프레임"},
+ {label:"랭킹 참가",maxRank:99999,coin:100,trophy:0,extra:"참가 배지 (경기 1회 이상)"}
+];
+function rankScore(){
+  return 420+S.stage*20+power()*2+S.wins*10+S.trophy*50+Math.min(300,Math.floor(S.fans/20))+S.legacy*5;
+}
+function tierOf(score){
+  for(var i=0;i<TIERS.length;i++)if(score>=TIERS[i].min)return TIERS[i];
+  return TIERS[TIERS.length-1];
+}
+function nextTier(score){
+  var cur=tierOf(score),idx=TIERS.indexOf(cur);
+  return idx>0?TIERS[idx-1]:null;
+}
+function seededRand(seed){var x=Math.sin(seed*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+var RANK_NICK_A=["새벽","번개","고요한","폭풍","심야","황금","얼음","불꽃","질풍","그림자","무적","반짝이는","날쌘","묵직한","잠자는","폭주","은하","달빛","태양","바람"];
+var RANK_NICK_B=["늑대","매","호랑이","여우","용","곰","독수리","표범","기사","해적","닌자","로봇","유령","왕","검사","사수","펭귄","고양이","상어","독사"];
+var RANK_TITLES=["불멸의 기록","무패 행진","전설의 에이스","국가대표 영웅","역전의 명수","클러치 장인","신인왕","월드클래스"];
+var _rankNPCs=null;
+function rankNPCs(){
+  if(_rankNPCs)return _rankNPCs;
+  var list=[],score=3147;
+  for(var i=0;i<100;i++){
+    if(i>0)score-=2+Math.floor(seededRand(i*3+1)*11);
+    var a=Math.round(score*0.36),b=Math.round(score*0.33),c=score-a-b;
+    var chg=Math.floor(seededRand(i*7+2)*7)-3;
+    list.push({
+      rank:i+1,
+      name:RANK_NICK_A[i%20]+RANK_NICK_B[(i*7+Math.floor(i/20))%20]+(i>=80?String(i-79):""),
+      score:score,parts:[a,b,c],change:chg,
+      title:i%3===0?RANK_TITLES[i%RANK_TITLES.length]:null,
+      tier:Math.max(3,7-Math.floor(i/22)),hue:Math.floor(seededRand(i*11+4)*140)-70
+    });
+  }
+  _rankNPCs=list;return list;
+}
+function scoreAtRank(r){
+  var npcs=rankNPCs();
+  if(r<=100)return npcs[r-1].score;
+  return Math.round(npcs[99].score*Math.exp(-(r-100)/900));
+}
+function myRank(score){
+  var npcs=rankNPCs();
+  if(score>=npcs[99].score){
+    for(var i=0;i<100;i++)if(score>=npcs[i].score)return i+1;
+    return 100;
+  }
+  var r=100+Math.round(-900*Math.log(Math.max(1,score)/npcs[99].score));
+  return Math.min(RANK_PARTICIPANTS,Math.max(101,r));
+}
+function rewardForRank(rank){
+  for(var i=0;i<SEASON_REWARDS.length;i++)if(rank<=SEASON_REWARDS[i].maxRank)return SEASON_REWARDS[i];
+  return SEASON_REWARDS[SEASON_REWARDS.length-1];
+}
+function seasonEnd(){
+  var now=new Date(),end=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  var add=(8-now.getDay())%7;if(add===0)add=7;
+  end.setDate(end.getDate()+add);
+  return end;
+}
+function seasonLeftText(){
+  var ms=seasonEnd()-new Date();
+  var d=Math.floor(ms/86400000),h=Math.floor(ms%86400000/3600000);
+  return "마감까지 "+d+"일 "+h+"시간";
+}
+function tierBadgeHTML(score){
+  var t=tierOf(score);
+  return '<span class="tier-badge" style="color:'+t.color+';border-color:'+t.color+';background:rgba(255,255,255,.04)">'+t.icon+" "+t.name+" 티어</span>";
+}
+function changeHTML(chg){
+  if(chg>0)return '<span class="rchg" style="color:var(--mint)">▲ '+chg+'</span>';
+  if(chg<0)return '<span class="rchg" style="color:#ff8a7a">▼ '+(-chg)+'</span>';
+  return '<span class="rchg" style="color:var(--sub)">–</span>';
+}
+function frameForRank(rank){
+  if(rank===1)return{cls:"challenger",name:"챌린저",icon:"👑"};
+  if(rank===2)return{cls:"grandmaster",name:"그랜드마스터",icon:"⭐"};
+  if(rank===3)return{cls:"master",name:"마스터",icon:"💠"};
+  if(rank<=10)return{cls:"diamond",name:"다이아몬드",icon:"💎"};
+  return{cls:"platinum",name:"플래티넘",icon:"🛡️"};
+}
+function framedRankImgHTML(n,showRibbon){
+  var f=frameForRank(n.rank);
+  return '<div class="fr fr-'+f.cls+'"><div class="fr-img"><img class="char" src="'+charSrc(n.tier)
+    +'" alt="'+n.name+' 선수" style="filter:hue-rotate('+n.hue+'deg) saturate(1.1)"></div>'
+    +'<span class="fr-gem" aria-hidden="true">'+f.icon+"</span>"
+    +(showRibbon?'<span class="fr-ribbon">'+f.name+"</span>":"")+"</div>";
+}
+function rankRowHTML(n){
+  var f=frameForRank(n.rank);
+  return '<div class="rank-row"><div class="rnum">'+n.rank+changeHTML(n.change)+'</div>'
+    +framedRankImgHTML(n,false)
+    +'<div class="rmid"><div class="rname">'+n.name+'<span class="fr-tag fr-'+f.cls+'">'+f.icon+" "+f.name+"</span></div>"
+    +'<div class="rsub">'+(n.title?'<span class="title-tag">👑 '+n.title+"</span>":"")+n.parts.join(" + ")+"</div></div>"
+    +'<div class="rscore">'+fmt(n.score)+"</div></div>";
+}
+function cutLineHTML(label,rank,cls,rewardText){
+  return '<div class="cut-line '+(cls||"")+'"><span>'+label+" · "+fmt(scoreAtRank(rank))+'점</span><span class="dash"></span><span>'+rewardText+"</span></div>";
+}
+function showScoreInfo(){
+  showModal('<div class="big-ic">🧮</div><h3>랭킹 점수 계산</h3>'
+    +'<p class="muted" style="text-align:left">시즌 점수는 이번 시즌 커리어로 계산해요.<br><br>'
+    +'· 스테이지 진행 × 20<br>· 전투력 × 2<br>· 승리 × 10 · 트로피 × 50<br>· 팬 수 보너스 (최대 300점)<br><br>'
+    +'경기를 이기고 승급할수록 점수와 티어가 함께 올라요. 시즌이 끝나면 점수는 초기화되고, 최종 순위에 맞춰 보상이 지급돼요.</p>'
+    +'<button class="big-btn" id="m-close">확인</button>');
+  document.getElementById("m-close").onclick=closeModal;
+}
+function showRewardInfo(){
+  var score=rankScore(),rank=myRank(score),mine=rewardForRank(rank);
+  var rows=SEASON_REWARDS.map(function(r){
+    var isMine=ui.rankJoined&&r===mine;
+    return '<div class="reward-row"><div style="font-size:22px">'+(r.maxRank===1?"👑":r.maxRank<=3?"🏅":r.maxRank<=10?"⭐":"🎁")+"</div>"
+      +'<div class="rr-mid"><div class="rr-name">'+r.label+(isMine?' <span class="chip gold">내 구간</span>':"")+"</div>"
+      +'<div class="muted" style="font-size:12px">'+r.extra+"</div></div>"
+      +'<div style="text-align:right;font-weight:900;font-size:13.5px">🪙 '+fmt(r.coin)+(r.trophy?"<br>🏆 "+r.trophy:"")+"</div></div>";
+  }).join("");
+  showModal('<div class="big-ic">🎁</div><h3>시즌 '+ui.season+" 마감 보상</h3>"
+    +'<p class="muted">'+seasonLeftText()+" · 마감 시 최종 순위 기준으로 자동 지급돼요.<br>"
+    +(ui.rankJoined?"지금 마감되면 <b style='color:var(--gold)'>"+fmt(rank)+"위 · "+mine.label+"</b> 보상을 받아요."
+      :"랭킹 참여를 켜면 시즌 보상을 받을 수 있어요.")+"</p>"
+    +'<div style="text-align:left">'+rows+"</div>"
+    +(ui.seasonSimUsed
+      ?'<button class="ghost-btn" disabled>시즌 마감 시뮬레이션 완료 · 다음 시즌 보상은 마감 때 지급돼요</button>'
+      :'<button class="big-btn" id="m-sim" '+(ui.rankJoined?"":"disabled")+">시즌 마감 시뮬레이션으로 보상 받기</button>")
+    +'<div style="height:9px"></div><button class="ghost-btn" id="m-close">닫기</button>');
+  document.getElementById("m-close").onclick=closeModal;
+  var sim=document.getElementById("m-sim");
+  if(sim)sim.onclick=function(){
+    ui.seasonSimUsed=true;
+    S.coin+=mine.coin;S.trophy+=mine.trophy;
+    ui.hall.unshift({season:ui.season,name:S.nick,rank:rank,score:score,reward:mine.label});
+    S.career.unshift({t:"시즌 "+ui.season+" 랭킹 "+fmt(rank)+"위 마감",d:mine.label+" 구간 보상 🪙 "+fmt(mine.coin)+(mine.trophy?" · 🏆 "+mine.trophy:"")+" 획득. 새 시즌이 시작됐다.",chip:"시즌 보상"});
+    ui.season++;
+    closeModal();render();
+    toast("🎁 시즌 보상 🪙 +"+fmt(mine.coin)+(mine.trophy?" · 🏆 +"+mine.trophy:"")+" · 시즌 "+ui.season+" 시작!");
+  };
+}
+function renderRanking(){
+  var score=rankScore(),rank=myRank(score),tier=tierOf(score),nt=nextTier(score);
+  var pctTop=Math.max(0.1,rank/RANK_PARTICIPANTS*100);
+  var npcs=rankNPCs(),mine=rewardForRank(rank);
+  var html=topbarHTML()
+   +'<div class="rank-head"><h2>랭킹</h2><button class="score-link" id="score-info">점수 계산</button></div>'
+   +'<div class="rank-subtabs">'
+   +[["season","시즌 랭킹"],["tier","내 티어"],["hall","명예의 전당"]].map(function(t){
+      return '<button class="'+(ui.rankTab===t[0]?"on":"")+'" data-ranktab="'+t[0]+'">'+t[1]+"</button>";
+    }).join("")+"</div>";
+
+  if(ui.rankTab==="tier"){
+    var prog=nt?Math.min(100,Math.round((score-tier.min)/(nt.min-tier.min)*100)):100;
+    html+='<div class="card my-rank-card"><div class="my-rank-grid"><div class="mr-thumb">'+myImg()+'</div>'
+      +'<div class="mr-mid"><b style="font-size:17px">'+esc(S.nick)+"</b> "+tierBadgeHTML(score)
+      +'<div class="muted" style="margin-top:5px">현재 점수 <b style="color:var(--gold)">'+fmt(score)+"점</b> · "+fmt(rank)+"위 (상위 "+pctTop.toFixed(1)+"%)</div></div></div>"
+      +'<div class="progress-row"><div class="progress-line"><div style="width:'+prog+'%"></div></div><span class="pct">'+prog+"%</span></div>"
+      +'<p class="muted" style="margin:2px 0 0">'+(nt?"다음 티어 <b style='color:"+nt.color+"'>"+nt.icon+" "+nt.name+"</b>까지 "+fmt(nt.min-score)+"점 남았어요. 경기 승리와 승급이 가장 빠른 길이에요."
+        :"최고 티어에 도달했어요. 시즌 1위를 노려보세요!")+"</p></div>"
+      +'<h2 class="sec">티어 <span class="cyan">사다리</span></h2><div class="card">'
+      +TIERS.map(function(t,i){
+        var range=t.min===0?"0 ~ "+fmt(TIERS[i-1].min-1)+"점":fmt(t.min)+"점 이상";
+        var isMine=t===tier;
+        return '<div class="tier-row"><span class="tic4" style="color:'+t.color+";border-color:"+t.color+';background:rgba(255,255,255,.04)">'+t.icon+"</span>"
+          +'<div style="flex:1;min-width:0"><b style="color:'+t.color+'">'+t.name+" 티어</b>"
+          +(isMine?' <span class="chip gold">현재 내 티어</span>':"")
+          +'<div class="muted" style="font-size:12.5px">'+t.desc+"</div></div>"
+          +'<b style="font-size:13px">'+range+"</b></div>";
+      }).join("")+"</div>"
+      +'<p class="muted">시즌이 끝나면 최종 티어 칭호와 프레임이 프로필에 남아요. 다음 시즌 점수는 초기화되지만, 지난 시즌 티어만큼 배치 보너스를 받아요.</p>';
+  }else if(ui.rankTab==="hall"){
+    var past=[
+      {season:"시즌 0",name:"새벽늑대",rank:1,score:3147,reward:"시즌 챔피언"},
+      {season:"시즌 0",name:"번개매",rank:2,score:3071,reward:"시즌 포디움"},
+      {season:"시즌 0",name:"고요한여우",rank:3,score:3023,reward:"시즌 포디움"}
+    ];
+    var mineHall=ui.hall.map(function(h){
+      return {season:"시즌 "+h.season,name:h.name+" (나)",rank:h.rank,score:h.score,reward:h.reward};
+    });
+    html+='<p class="muted" style="margin:0 2px 12px">시즌 마감 때 포디움에 오른 선수들이 기록돼요. 챔피언은 다음 시즌 프로필에 황금 프레임이 붙어요.</p>'
+      +'<div class="card">'+mineHall.concat(past).map(function(h){
+        return '<div class="reward-row"><div style="font-size:24px">'+(h.rank===1?"👑":h.rank===2?"🥈":h.rank===3?"🥉":"🏅")+"</div>"
+          +'<div class="rr-mid"><div class="rr-name">'+esc(h.name)+'</div><div class="muted" style="font-size:12px">'
+          +h.season+" · "+fmt(h.rank)+"위 · "+h.reward+'</div></div><b>'+fmt(h.score)+"점</b></div>";
+      }).join("")+"</div>"
+      +'<p class="muted">은퇴한 커리어도 명예의 전당에 함께 남아요. 커리어 탭에서 은퇴하면 레거시 포인트를 받고 새 시즌을 시작할 수 있어요.</p>';
+  }else{
+    var top3=[npcs[1],npcs[0],npcs[2]];
+    var podCls=["silver","gold","bronze"],medals=["🥈","🥇","🥉"];
+    var nextCut=null;
+    if(rank>519)nextCut={label:"상위 30% 컷",need:scoreAtRank(519)-score};
+    else if(rank>173)nextCut={label:"상위 10% 컷",need:scoreAtRank(173)-score};
+    else if(rank>10)nextCut={label:"10위 컷",need:scoreAtRank(10)-score};
+    else if(rank>3)nextCut={label:"포디움(3위) 컷",need:scoreAtRank(3)-score};
+
+    html+='<div class="season-banner"><div class="sb-main">'
+      +'<div class="sb-title">시즌 '+ui.season+"<b>"+seasonLeftText()+"</b></div>"
+      +'<div class="muted" style="margin-top:3px">'+fmt(RANK_PARTICIPANTS)+"명 참가 · 이번 시즌 커리어 점수 기준</div></div>"
+      +'<button class="reward-btn" id="reward-btn">🎁 보상 보기</button></div>'
+
+      +'<div class="podium">'+top3.map(function(n,i){
+        return '<div class="pod '+podCls[i]+'">'+framedRankImgHTML(n,true)
+          +'<div class="pod-medal">'+medals[i]+'</div><div class="pod-name">'+n.name+"</div>"
+          +'<div class="pod-block"><div class="pod-score">'+fmt(n.score)+'</div><div class="pod-rank">'+n.rank+"위</div></div></div>";
+      }).join("")+"</div>"
+
+      +'<div class="card my-rank-card"><div class="my-rank-grid"><div class="mr-thumb">'+myImg()+'</div>'
+      +'<div class="mr-mid"><b style="font-size:16.5px">'+esc(S.nick)+"</b> "+tierBadgeHTML(score)
+      +(ui.rankJoined
+        ?'<div style="margin-top:5px;font-weight:900">현재 <span style="color:var(--gold);font-size:18px">'+fmt(rank)+"위</span> <span class='muted'>· 상위 "+pctTop.toFixed(1)+"% · "+fmt(score)+"점</span></div>"
+          +'<div class="muted" style="margin-top:2px">지금 마감되면 <b style="color:var(--gold)">'+mine.label+"</b> 보상 (🪙 "+fmt(mine.coin)+(mine.trophy?" · 🏆 "+mine.trophy:"")+")"
+          +(nextCut?"<br>"+nextCut.label+"까지 "+fmt(Math.max(1,nextCut.need))+"점 남았어요":"")+"</div>"
+        :'<div class="muted" style="margin-top:5px">랭킹 참여가 꺼져 있어 순위에 오르지 않아요.<br>아래에서 켜면 바로 순위가 등록돼요.</div>')
+      +"</div></div></div>"
+
+      +'<div style="display:flex;align-items:center;gap:10px;margin:16px 2px 10px"><span class="chip" style="background:#eafcff">TOP 100</span>'
+      +'<span class="muted" style="margin-left:auto;font-weight:800">일일 변동</span></div>'
+      +'<div class="rank-list">';
+    var showCount=ui.rankShowAll?100:30;
+    for(var i=3;i<showCount;i++){
+      html+=rankRowHTML(npcs[i]);
+      if(i===9)html+=cutLineHTML("10위 컷",10,"","🪙 1,500 🏆 10");
+    }
+    html+="</div>";
+    if(!ui.rankShowAll)html+='<div style="height:10px"></div><button class="ghost-btn" id="rank-more">TOP 100 전체 보기</button>';
+    html+='<div style="height:14px"></div>'
+      +cutLineHTML("상위 10% · 173위",173,"blue","🪙 700 🏆 5")
+      +'<p class="muted" style="text-align:center;margin:8px 0">··· '+fmt(Math.max(0,519-173))+"명 ···</p>"
+      +cutLineHTML("상위 30% · 519위",519,"gray","🪙 350 🏆 2")
+      +'<p class="muted" style="margin:10px 2px 0">상위 30%부터 시즌 보상이 커져요. 랭킹에 참가만 해도 경기 1회 후 참가 보상을 받아요.</p>'
+      +'<div class="card" style="margin-top:14px"><div class="toggle-row"><div><b>랭킹 참여</b>'
+      +'<div class="muted" style="font-size:12.5px">켜면 다른 플레이어들과 순위를 겨루고 시즌 보상을 받아요</div></div>'
+      +'<button class="switch '+(ui.rankJoined?"on":"")+'" id="rank-toggle" aria-label="랭킹 참여 토글"></button></div>'
+      +'<div style="text-align:right;margin-top:6px"><b style="color:'+(ui.rankJoined?"var(--mint)":"var(--sub)")+'">'+(ui.rankJoined?"켜짐":"꺼짐")+"</b></div></div>"
+      +'<p class="muted">프로토타입이라 다른 플레이어 순위는 예시 데이터예요. 실제 출시 버전에서는 서버 랭킹으로 실시간 집계돼요.</p>';
+  }
+  app.innerHTML=html;
+  document.getElementById("score-info").onclick=showScoreInfo;
+  app.querySelectorAll("[data-ranktab]").forEach(function(b){b.onclick=function(){ui.rankTab=b.dataset.ranktab;render()}});
+  var rb=document.getElementById("reward-btn");if(rb)rb.onclick=showRewardInfo;
+  var more=document.getElementById("rank-more");if(more)more.onclick=function(){ui.rankShowAll=true;renderRanking()};
+  var tog=document.getElementById("rank-toggle");
+  if(tog)tog.onclick=function(){
+    ui.rankJoined=!ui.rankJoined;render();
+    toast(ui.rankJoined?"🏅 랭킹 참여 켜짐 · 현재 "+fmt(myRank(rankScore()))+"위예요":"랭킹 참여를 껐어요 · 시즌 보상은 받을 수 없어요");
+  };
+}
+
+/* ---------- missions ---------- */
+function missionList(){
+  return [
+    {id:"match",ic:"⚔️",t:"경기 3회 하기",cur:Math.min(3,S.missions.match),goal:3,reward:180,done:S.missions.match>=3},
+    {id:"upgrade",ic:"📈",t:"능력치·장비 1회 강화하기",cur:Math.min(1,S.missions.upgrade),goal:1,reward:120,done:S.missions.upgrade>=1},
+    {id:"choice",ic:"🃏",t:"오늘의 선택 카드 고르기",cur:Math.min(1,S.missions.choice),goal:1,reward:120,done:S.missions.choice>=1}
+  ];
+}
+function renderMission(){
+  var ms=missionList();
+  var allDone=ms.every(function(m){return m.done});
+  var html=topbarHTML()
+   +'<h2 class="sec" style="margin-top:2px;text-align:center;font-size:22px">미션</h2>'
+   +'<p class="muted" style="text-align:center;margin:0 0 14px;color:var(--cyan);font-weight:900">일일 미션을 완료하고 보상 획득!</p>'
+   +'<div class="card"><div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">'
+   +'<div class="avatar-mini" style="width:58px;height:58px;border-radius:50%">'+myImg()+'</div>'
+   +'<div><b style="font-size:16px">'+LEAGUES[leagueIdx()].name+'</b>'
+   +'<div style="color:var(--mint);font-weight:900;font-size:13px">매칭 가능</div>'
+   +'<div class="muted" style="font-size:12px">현재 등급 '+LEAGUES[leagueIdx()].title+' · 스테이지 '+(S.stage+1)+'</div></div></div>'
+   +ms.map(function(m){
+      var claimed=ui.missionsClaimed[m.id];
+      return '<div class="mission'+(m.done?" done":"")+'"><span class="checkbox">✓</span>'
+        +'<div style="flex:1"><div class="mt">'+m.ic+" "+m.t+'</div>'
+        +'<div class="mp">'+m.cur+' / '+m.goal+' 완료 · 보상 <b>+'+m.reward+' 코인</b></div></div>'
+        +(claimed?'<span style="color:var(--cyan);font-weight:900;font-size:13px">완료 ✓</span>'
+          :'<button class="small-btn" data-mission="'+m.id+'" '+(m.done?"":"disabled style=background:var(--panel2);color:var(--sub)")+'>받기</button>')
+        +'</div>';
+    }).join("")
+   +'<p class="muted" style="margin:12px 0 0">'+(allDone?"🎉 오늘 미션 전부 완료! 내일 새 미션이 열려요.":"미션 3개를 전부 끝내면 트로피 +1을 받아요.")+'</p></div>'
+   +'<h2 class="sec">📅 출석 <span class="cyan">(7일 주기 · 놓쳐도 이어져요)</span></h2><div class="card"><div class="attend">'
+   +[1,2,3,4,5,6,7].map(function(d){
+      var cls=d===1?(ui.attendClaimed?"got":"today"):"";
+      return '<div class="day '+cls+'"><span class="di">'+(d===7?"🏆":d===1&&ui.attendClaimed?"✓":"🪙")+'</span>'+d+'일차</div>';
+    }).join("")
+   +'</div><div style="height:13px"></div>'
+   +(ui.attendClaimed?'<button class="ghost-btn" disabled>오늘 출석 보상 받았어요 ✓</button>'
+     :'<button class="big-btn" id="attend">오늘 출석 보상 받기 · 🪙 200</button>')
+   +'</div>'
+   +'<div class="card"><b>🏅 업적</b>'
+   +'<div class="kv"><span>통산 승리</span><b>'+S.wins+'승 '+S.losses+'패</b></div>'
+   +'<div class="kv"><span>현재 리그</span><b>'+LEAGUES[leagueIdx()].name+'</b></div>'
+   +'<div class="kv"><span>팬 수</span><b>'+fmt(S.fans)+'명</b></div>'
+   +'<div class="kv"><span>전투력</span><b>'+power()+'</b></div></div>';
+  app.innerHTML=html;
+  app.querySelectorAll("[data-mission]").forEach(function(b){b.onclick=function(){
+    var m=ms.filter(function(x){return x.id===b.dataset.mission})[0];
+    if(!m.done||ui.missionsClaimed[m.id])return;
+    ui.missionsClaimed[m.id]=true;S.coin+=m.reward;
+    if(ms.every(function(x){return ui.missionsClaimed[x.id]})){S.trophy+=1;toast("🏆 미션 전부 완료! 트로피 +1")}
+    else toast("🪙 미션 보상 +"+m.reward+" 코인");
+    render();
+  }});
+  var at=document.getElementById("attend");
+  if(at)at.onclick=function(){ui.attendClaimed=true;S.coin+=200;render();toast("📅 출석 보상 +200 코인")};
+}
+
+/* ---------- career ---------- */
+function renderCareer(){
+  var lg=LEAGUES[leagueIdx()];
+  var html=topbarHTML()
+   +'<div class="stage-hero">'+myImg()
+   +'<div class="hero-tag"><b>'+esc(S.nick)+'</b> · '+lg.title+'</div>'
+   +'<div class="hero-fans">💗 팬 '+fmt(S.fans)+'명</div></div>'
+   +'<div class="card"><div class="kv"><span>포지션</span><b>'+S.pos.icon+" "+S.pos.name+'</b></div>'
+   +'<div class="kv"><span>나이</span><b>'+S.age+'세</b></div>'
+   +'<div class="kv"><span>현재 리그</span><b>'+lg.name+' (스테이지 '+(S.stage+1)+'/64)</b></div>'
+   +'<div class="kv"><span>전적</span><b>'+S.wins+'승 '+S.losses+'패</b></div>'
+   +'<div class="kv"><span>전투력</span><b>'+power()+'</b></div>'
+   +'<div class="kv"><span>레거시 포인트</span><b>'+S.legacy+'점</b></div></div>'
+   +'<button class="big-btn purple" id="share">📋 커리어 카드 문구 복사하기</button>'
+   +'<h2 class="sec">경력 <span class="cyan">타임라인</span></h2><div class="card"><div class="timeline">'
+   +S.career.map(function(c){
+      return '<div class="tl"><span class="dot2"></span><div style="flex:1">'
+        +'<div class="tt">'+c.t+(c.chip?' <span class="chip" style="float:right">'+c.chip+'</span>':"")+'</div>'
+        +'<div class="td">'+c.d+'</div></div></div>';
+    }).join("")
+   +'</div></div>'
+   +'<h2 class="sec">🌅 은퇴와 <span class="cyan">새 시즌</span></h2><div class="card">'
+   +'<p class="muted" style="margin-top:0">은퇴하면 명예의 전당에 기록이 남고, 새 선수는 레거시 포인트만큼 강하게 시작해요. 강제 은퇴는 없어요 — 원할 때만.</p>'
+   +'<button class="ghost-btn" id="retire">은퇴하고 새 선수 시작하기</button>'
+   +'<div style="height:9px"></div><button class="ghost-btn" id="reset" style="color:var(--red)">처음부터 다시 (프로토타입 초기화)</button></div>';
+  app.innerHTML=html;
+  document.getElementById("share").onclick=function(){
+    var text="🎧 프로게이머 키우기\n"+S.nick+" ("+S.pos.name+") · "+lg.title+"\n"+lg.name+" 스테이지 "+(S.stage+1)+"/64 · "+S.wins+"승 "+S.losses+"패 · 팬 "+fmt(S.fans)+"명\nPC방에서 월드챔피언까지, 하루 3분씩 키우는 중!";
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){toast("📋 커리어 카드 문구를 복사했어요")},function(){toast("복사에 실패했어요")});
+    }else toast("이 환경에서는 복사를 지원하지 않아요");
+  };
+  document.getElementById("retire").onclick=function(){
+    var legacy=S.legacy+Math.floor(power()/10)+S.trophy*2;
+    showModal('<div class="mchar">'+myImg("",8,"레전드 단계 캐릭터")+'</div>'
+      +'<h3>명예의 전당에 등록할까요?</h3>'
+      +'<p class="muted">'+esc(S.nick)+' 선수의 기록이 남고, 새 선수는 레거시 <b style="color:var(--gold)">'+legacy+'점</b>만큼 코인을 더 갖고 시작해요.</p>'
+      +'<button class="big-btn" id="m-yes">은퇴하고 새 시즌 시작</button>'
+      +'<div style="height:9px"></div><button class="ghost-btn" id="m-close">아직 현역이에요</button>');
+    document.getElementById("m-close").onclick=closeModal;
+    document.getElementById("m-yes").onclick=function(){
+      closeModal();
+      var oldNick=S.nick;
+      S=newState();S.legacy=legacy;S.coin+=legacy*10;
+      S.career.unshift({t:"전설의 뒤를 잇다",d:"명예의 전당의 "+oldNick+" 선수를 보고 자란 새 유망주가 데뷔했다. 레거시 "+legacy+"점 적용.",chip:"새 시즌"});
+      ui.choiceDone=false;ui.adChoiceUsed=false;ui.missionsClaimed={};ui.attendClaimed=false;ui.offlineBase=240;ui.offlineSince=Date.now();
+      ui.tab="home";render();toast("🌟 새 시즌 시작! 레거시 보너스 적용됐어요");
+    };
+  };
+  document.getElementById("reset").onclick=function(){
+    S=null;ui={tab:"home",battle:null,choiceIdx:0,choiceDone:false,adChoiceUsed:false,offlineBase:240,offlineSince:Date.now(),attendClaimed:false,missionsClaimed:{},toastTimer:null,rankTab:"season",rankJoined:true,rankShowAll:false,season:1,seasonSimUsed:false,hall:[],attendDone:{2:true,3:true,4:true,5:true,6:true,7:true,8:true},giftHistory:[],eventTab:"attend",eventHideToday:false,dealsBought:{},shopCounts:{},rating:0,rankId:"#PG"+Math.floor(1000+Math.random()*9000),settings:{lang:"한국어",currency:"₩",bright:false,sound:true,notify:true}};
+    render();
+  };
+}
+
+/* ---------- top utility: 선물함 · 이벤트 · 설정 ---------- */
+var EVENT_TODAY=9; /* 겨울 출석 이벤트 9일째 (12/14 시작) */
+var ATTEND=[
+ {day:1,date:"12/14",coin:500,ticket:20},
+ {day:2,date:"12/15",coin:200},
+ {day:3,date:"12/16",ticket:10},
+ {day:4,date:"12/17",coin:200},
+ {day:5,date:"12/18",coin:300,ticket:10},
+ {day:6,date:"12/19",coin:300},
+ {day:7,date:"12/20",coin:500,ticket:10},
+ {day:8,date:"12/21",coin:200,ticket:5},
+ {day:9,date:"오늘",ticket:10},
+ {day:10,date:"12/23",coin:300},
+ {day:11,date:"12/24",ticket:10},
+ {day:12,date:"12/25",coin:500},
+ {day:13,date:"12/26",ticket:15},
+ {day:14,date:"12/27",coin:1000,ticket:20,trophy:1}
+];
+var DEALS=[
+ {id:"deal-ticket",ic:"🎟️",t:"리롤권 패키지",d:"선택 카드를 바꿀 수 있는 리롤권 10장",cost:400,reward:{ticket:10}},
+ {id:"deal-fans",ic:"💗",t:"팬 응원 패키지",d:"겨울 응원 배너로 팬 300명 모으기",cost:600,reward:{fans:300}},
+ {id:"deal-cond",ic:"🧣",t:"컨디션 패키지",d:"멘탈 +3 · 체력 +3, 겨울에도 흔들림 없이",cost:800,reward:{mental:3,hp:3}}
+];
+var SHOP=[
+ {id:"shop-coin",ic:"🪙",t:"코인 400",d:"리롤권 5장과 교환",costTicket:5,reward:{coin:400}},
+ {id:"shop-fans",ic:"💗",t:"팬 300명",d:"리롤권 10장과 교환",costTicket:10,reward:{fans:300}},
+ {id:"shop-trophy",ic:"🏆",t:"트로피 1개",d:"리롤권 20장과 교환",costTicket:20,reward:{trophy:1}}
+];
+function rewardParts(r){
+  var p=[];
+  if(r.coin)p.push("🪙 "+fmt(r.coin));
+  if(r.ticket)p.push("🎟️ "+fmt(r.ticket));
+  if(r.trophy)p.push("🏆 "+fmt(r.trophy));
+  if(r.fans)p.push("💗 팬 "+fmt(r.fans)+"명");
+  if(r.mental)p.push("🔥 멘탈 +"+r.mental);
+  if(r.hp)p.push("💪 체력 +"+r.hp);
+  return p;
+}
+function rewardText(r){return rewardParts(r).join(" · ")}
+function applyReward(r){
+  if(r.coin)S.coin+=r.coin;
+  if(r.ticket)S.ticket+=r.ticket;
+  if(r.trophy)S.trophy+=r.trophy;
+  if(r.fans)S.fans+=r.fans;
+  if(r.mental)S.stats.mental+=r.mental;
+  if(r.hp)S.stats.hp+=r.hp;
+}
+function claimableAttend(){
+  return ATTEND.filter(function(a){return a.day<=EVENT_TODAY&&!ui.attendDone[a.day]});
+}
+function giftItems(){
+  return claimableAttend().map(function(a){
+    return {day:a.day,reward:a,
+      title:"선물이 도착했어요",
+      desc:(a.day===1?"겨울 시즌 오픈 선물 1/14":"겨울 출석 선물 "+a.day+"/14")
+        +" · 12월 25일엔 눈꽃 프레임과 겨울 카드가 열려요"};
+  });
+}
+function renderUtilbar(){
+  var bar=document.getElementById("utilbar");
+  if(!S){bar.hidden=true;return}
+  bar.hidden=false;
+  var gifts=giftItems().length;
+  var eventDot=gifts>0&&!ui.eventHideToday;
+  bar.innerHTML='<div class="util-left">'
+    +'<button class="pill" id="util-coin" aria-label="코인 충전">🪙 '+fmt(S.coin)+' <span class="plus">+</span></button>'
+    +'<button class="pill" id="util-trophy" aria-label="트로피와 랭킹 보기">🏆 '+fmt(S.trophy)+'</button>'
+    +(S.ticket>0?'<span class="pill" aria-label="리롤권 '+S.ticket+'장">🎟️ '+fmt(S.ticket)+'</span>':"")
+    +'</div><div class="util-right">'
+    +'<button class="icon-btn" id="util-gift" aria-label="선물함 열기, 받을 선물 '+gifts+'개"><span class="iic">🎁</span><span class="ilb">선물함</span>'
+    +(gifts>0?'<span class="badge">'+gifts+'</span>':"")+'</button>'
+    +'<button class="icon-btn" id="util-event" aria-label="이벤트 열기"><span class="iic">📣</span><span class="ilb">이벤트</span>'
+    +(eventDot?'<span class="rdot"></span>':"")+'</button>'
+    +'<button class="icon-btn" id="util-settings" aria-label="설정 열기"><span class="iic">⚙️</span><span class="ilb">설정</span></button>'
+    +'</div>';
+  document.getElementById("util-coin").onclick=function(){
+    showAd(function(){S.coin+=300;render();toast("🪙 광고 보상 +300 코인")});
+  };
+  document.getElementById("util-trophy").onclick=function(){ui.tab="ranking";render()};
+  document.getElementById("util-gift").onclick=function(){showGift(false)};
+  document.getElementById("util-event").onclick=function(){showEvent("attend")};
+  document.getElementById("util-settings").onclick=function(){showSettings("main")};
+}
+function refreshUnderlying(){
+  var y=window.scrollY;
+  render();
+  window.scrollTo(0,y);
+}
+function copyText(text,msg){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){toast(msg)},function(){toast("복사에 실패했어요")});
+  }else toast("이 환경에서는 복사를 지원하지 않아요");
+}
+function claimAttend(day,reopen){
+  var a=ATTEND.filter(function(x){return x.day===day})[0];
+  if(!a||ui.attendDone[day]||day>EVENT_TODAY)return;
+  var pane=document.querySelector(".event-pane"),paneY=pane?pane.scrollTop:0;
+  var sheet=document.querySelector(".modal.sheet"),sheetY=sheet?sheet.scrollTop:0;
+  ui.attendDone[day]=true;
+  applyReward(a);
+  ui.giftHistory.unshift({title:"겨울 출석 선물 "+day+"일차",reward:rewardText(a)});
+  refreshUnderlying();
+  if(reopen==="gift")showGift(false,sheetY);
+  else if(reopen==="event")showEvent("attend",paneY);
+  toast("🎁 "+day+"일차 선물 수령 · "+rewardText(a));
+}
+function showGift(showHistory,scrollY){
+  var items=giftItems();
+  var html='<div class="grab"></div><div class="sheet-head"><div class="sh-mid">'
+    +'<h3>선물함</h3><p class="muted" style="margin:6px 0 0">받을 선물 '+items.length+'개'
+    +(S.ticket>0?" · 🎟️ 리롤권 "+fmt(S.ticket)+"장 보유":"")+'</p></div>'
+    +'<button class="sheet-close" id="gift-close" aria-label="선물함 닫기">✕</button></div>';
+  if(items.length===0){
+    html+='<div class="empty-box"><div class="big-ic">🎁</div><b style="color:var(--txt)">받을 선물이 없어요</b>'
+      +'<p class="muted">이벤트 출석 선물이 도착하면 여기에 쌓여요.</p>'
+      +'<button class="ghost-btn" id="gift-to-event" style="max-width:260px;margin:6px auto 0">📣 이벤트 보러 가기</button></div>';
+  }else{
+    html+=items.map(function(g){
+      return '<div class="gift-row"><div class="g-mid"><div class="g-title">'+g.title+'</div>'
+        +'<div class="g-desc">'+g.desc+'</div>'
+        +'<div class="g-reward">'+rewardParts(g.reward).map(function(p){return "<span>"+p+"</span>"}).join("")+'</div></div>'
+        +'<button class="claim-btn" data-gift-day="'+g.day+'">받기</button></div>';
+    }).join("");
+  }
+  html+='<button class="all-claim" id="gift-all" '+(items.length?"":"disabled")+'>모두 받기</button>'
+    +'<button class="history-btn" id="gift-history">선물 기록 '+(showHistory?"▲":"▼")+'</button>';
+  if(showHistory){
+    html+='<div>'+(ui.giftHistory.length
+      ?ui.giftHistory.map(function(h){
+          return '<div class="hist-row"><span>🎁</span><span style="flex:1;min-width:0"><b>'+h.title+'</b>'
+            +'<span class="muted" style="display:block;font-size:12px">'+h.reward+'</span></span>'
+            +'<span style="color:var(--mint);font-weight:900;font-size:12.5px">수령 완료</span></div>';
+        }).join("")
+      :'<p class="muted" style="text-align:center;padding:8px 0">아직 받은 선물 기록이 없어요.</p>')+'</div>';
+  }
+  showModal(html,"sheet");
+  var sheet=document.querySelector(".modal.sheet");
+  if(sheet&&scrollY)sheet.scrollTop=scrollY;
+  document.getElementById("gift-close").onclick=closeModal;
+  var toEvent=document.getElementById("gift-to-event");
+  if(toEvent)toEvent.onclick=function(){showEvent("attend")};
+  overlay.querySelectorAll("[data-gift-day]").forEach(function(b){
+    b.onclick=function(){claimAttend(+b.dataset.giftDay,"gift")};
+  });
+  document.getElementById("gift-all").onclick=function(){
+    var list=giftItems();if(!list.length)return;
+    var total={};
+    list.forEach(function(g){
+      ui.attendDone[g.day]=true;applyReward(g.reward);
+      ui.giftHistory.unshift({title:"겨울 출석 선물 "+g.day+"일차",reward:rewardText(g.reward)});
+      ["coin","ticket","trophy"].forEach(function(k){if(g.reward[k])total[k]=(total[k]||0)+g.reward[k]});
+    });
+    refreshUnderlying();showGift(false);
+    toast("🎁 선물 "+list.length+"개 모두 수령 · "+rewardText(total));
+  };
+  document.getElementById("gift-history").onclick=function(){showGift(!showHistory)};
+}
+
+/* ---------- event ---------- */
+function eventPaneHTML(tab){
+  if(tab==="attend"){
+    return '<div class="event-banner"><div class="eb-mid">'
+      +'<div class="eb-title">겨울 시즌<br>출석 선물</div>'
+      +'<p class="muted" style="margin:7px 0 0">25일엔 눈꽃 프레임과<br>겨울 카드가 열려요</p></div>'
+      +'<div class="eb-thumb">'+myImg()+'</div></div>'
+      +ATTEND.map(function(a){
+        var done=!!ui.attendDone[a.day],claimable=!done&&a.day<=EVENT_TODAY;
+        var cls=done?"done":claimable?"claimable":"locked";
+        var reward=a.day===14?"🪙 1,000 + 🎟️ 리롤권 20장 + 🏆 트로피 1"
+          :rewardParts(a).join(" + ").replace("🎟️ ","🎟️ 리롤권 ")+(a.ticket?"장":"");
+        return '<div class="attend-row '+cls+'"><div class="a-day">'+a.day+'일<small>'+a.date+'</small></div>'
+          +'<div class="a-reward">'+reward+'</div>'
+          +(claimable?'<button class="attend-claim" data-attend-day="'+a.day+'">받기</button>'
+            :done?'<span class="a-state">완료 ✓</span>'
+            :'<span class="a-state lock">🔒 예정</span>')
+          +'</div>';
+      }).join("")
+      +'<p class="muted">놓친 날 선물은 선물함에 남아 있어요. 리롤권은 홈 선택 카드를 바꿀 때 써요.</p>';
+  }
+  if(tab==="deal"){
+    return '<div class="event-banner"><div class="eb-mid"><div class="eb-title">겨울 시즌 핫딜</div>'
+      +'<p class="muted" style="margin:7px 0 0">6일 남음 · 코인으로 바로 교환해요<br>각 패키지는 한 번씩만 살 수 있어요</p></div>'
+      +'<div style="font-size:44px">🧣</div></div>'
+      +DEALS.map(function(d){
+        var bought=!!ui.dealsBought[d.id];
+        return '<div class="deal-row"><span style="font-size:28px">'+d.ic+'</span><div class="d-mid">'
+          +'<b>'+d.t+'</b><div class="muted" style="font-size:12.5px">'+d.d+'</div></div>'
+          +'<button class="attend-claim" data-deal="'+d.id+'" '+(bought||S.coin<d.cost?"disabled style=opacity:.45":"")+'>'
+          +(bought?"구매 완료":"🪙 "+fmt(d.cost))+'</button></div>';
+      }).join("")
+      +'<p class="muted">보유 코인 🪙 '+fmt(S.coin)+' · 코인이 부족하면 경기와 접속 보상으로 모아보세요.</p>';
+  }
+  if(tab==="shop"){
+    return '<div class="event-banner"><div class="eb-mid"><div class="eb-title">이벤트 상점</div>'
+      +'<p class="muted" style="margin:7px 0 0">눈꽃·겨울 카드 시즌 한정 교환<br>보유 리롤권 🎟️ '+fmt(S.ticket)+'장</p></div>'
+      +'<div style="font-size:44px">❄️</div></div>'
+      +SHOP.map(function(s){
+        var n=ui.shopCounts[s.id]||0;
+        return '<div class="deal-row"><span style="font-size:28px">'+s.ic+'</span><div class="d-mid">'
+          +'<b>'+s.t+'</b><div class="muted" style="font-size:12.5px">'+s.d+(n?" · "+n+"회 교환함":"")+'</div></div>'
+          +'<button class="attend-claim" data-shop="'+s.id+'" '+(S.ticket<s.costTicket?"disabled style=opacity:.45":"")+'>🎟️ '+s.costTicket+'장</button></div>';
+      }).join("")
+      +'<p class="muted">리롤권은 출석 선물과 선물함에서 받아요. 선택 카드 리롤에도 쓸 수 있어요.</p>';
+  }
+  if(tab==="retire"){
+    var legacy=Math.floor(power()/10)+S.trophy*2;
+    return '<div class="event-banner"><div class="eb-mid"><div class="eb-title">은퇴 보상</div>'
+      +'<p class="muted" style="margin:7px 0 0">명예의 전당 등록과 레거시 포인트</p></div>'
+      +'<div class="eb-thumb">'+myImg("",8,"레전드 단계 캐릭터")+'</div></div>'
+      +'<div class="deal-row"><span style="font-size:28px">🌅</span><div class="d-mid">'
+      +'<b>지금 은퇴하면 레거시 '+legacy+'점</b>'
+      +'<div class="muted" style="font-size:12.5px">새 선수가 코인 '+fmt(legacy*10)+'개를 더 갖고 시작해요 · 현재 전투력 '+power()+' · 트로피 '+S.trophy+'개</div></div></div>'
+      +'<p class="muted">강제 은퇴는 없어요. 월드챔피언까지 가도, 중간에 새 시즌을 시작해도 기록은 명예의 전당에 남아요.</p>'
+      +'<button class="big-btn purple" id="event-retire">📖 커리어에서 은퇴하기</button>';
+  }
+  return '<div class="event-banner"><div class="eb-mid"><div class="eb-title">공지</div>'
+    +'<p class="muted" style="margin:7px 0 0">시즌과 이벤트 소식을 전해요</p></div>'
+    +'<div style="font-size:44px">📣</div></div>'
+    +'<details class="notice" open><summary>❄️ 겨울 출석 이벤트 (12/14~12/27)</summary>'
+    +'<p>14일 출석 선물이 매일 열려요. 놓친 날 선물은 선물함에 남아 있으니 천천히 받아도 돼요. 12월 25일엔 눈꽃 프레임과 겨울 카드가 열립니다.</p></details>'
+    +'<details class="notice"><summary>🏅 시즌 1 랭킹 진행 중</summary>'
+    +'<p>시즌 마감까지 '+seasonLeftText().replace("마감까지 ","")+' 남았어요. 최종 순위에 맞춰 코인·트로피·프레임 보상이 지급돼요. 랭킹 탭에서 내 티어를 확인해보세요.</p></details>'
+    +'<details class="notice"><summary>💬 댓글 이벤트 안내</summary>'
+    +'<p>응원 댓글을 남기면 추첨으로 리롤권을 드리는 이벤트를 준비 중이에요. 자세한 일정은 다음 공지에서 알려드릴게요.</p></details>';
+}
+function showEvent(tab,scrollY){
+  ui.eventTab=tab||ui.eventTab;
+  var claimable=claimableAttend().length;
+  var side=[
+    ["deal","겨울 핫딜","6일 남음"],
+    ["attend","출석 선물","오늘 "+EVENT_TODAY+"일째"],
+    ["shop","이벤트 상점","눈꽃 카드"],
+    ["retire","은퇴 보상","명예의 전당"],
+    ["notice","공지","댓글 이벤트"]
+  ];
+  var html='<div class="event-head"><h3>이벤트</h3>'
+    +'<span class="pill">🎟️ '+fmt(S.ticket)+'</span>'
+    +'<button class="sheet-close" id="event-x" aria-label="이벤트 닫기">✕</button></div>'
+    +'<div class="event-body"><div class="event-side">'
+    +side.map(function(s){
+      return '<button class="'+(ui.eventTab===s[0]?"on":"")+'" data-event-tab="'+s[0]+'">'+s[1]
+        +'<small>'+s[2]+'</small>'
+        +(s[0]==="attend"&&claimable>0?'<span class="rdot"></span>':"")+'</button>';
+    }).join("")
+    +'</div><div class="event-pane" id="event-pane">'+eventPaneHTML(ui.eventTab)+'</div></div>'
+    +'<div class="event-foot"><button class="hide-today'+(ui.eventHideToday?" on":"")+'" id="event-hide" aria-pressed="'+ui.eventHideToday+'">'
+    +'<span class="box">✓</span>오늘 하루 보지 않기</button>'
+    +'<button class="event-close" id="event-close">닫기</button></div>';
+  showModal(html,"event-modal");
+  overlay.querySelector(".modal-bg").classList.add("event-bg");
+  var pane=document.getElementById("event-pane");
+  if(pane&&scrollY)pane.scrollTop=scrollY;
+  applyTeamArt();
+  var closeEvent=function(){
+    closeModal();renderUtilbar();
+    if(ui.eventHideToday)toast("📣 오늘은 이벤트 알림 점을 띄우지 않아요");
+  };
+  document.getElementById("event-x").onclick=closeEvent;
+  document.getElementById("event-close").onclick=closeEvent;
+  document.getElementById("event-hide").onclick=function(){
+    ui.eventHideToday=!ui.eventHideToday;
+    showEvent(ui.eventTab,pane?pane.scrollTop:0);
+  };
+  overlay.querySelectorAll("[data-event-tab]").forEach(function(b){
+    b.onclick=function(){showEvent(b.dataset.eventTab)};
+  });
+  overlay.querySelectorAll("[data-attend-day]").forEach(function(b){
+    b.onclick=function(){claimAttend(+b.dataset.attendDay,"event")};
+  });
+  overlay.querySelectorAll("[data-deal]").forEach(function(b){
+    b.onclick=function(){
+      var d=DEALS.filter(function(x){return x.id===b.dataset.deal})[0];
+      if(!d||ui.dealsBought[d.id]||S.coin<d.cost)return;
+      var y=pane?pane.scrollTop:0;
+      S.coin-=d.cost;ui.dealsBought[d.id]=true;applyReward(d.reward);
+      refreshUnderlying();showEvent("deal",y);
+      toast(d.ic+" "+d.t+" 구매 완료 · "+rewardText(d.reward));
+    };
+  });
+  overlay.querySelectorAll("[data-shop]").forEach(function(b){
+    b.onclick=function(){
+      var s=SHOP.filter(function(x){return x.id===b.dataset.shop})[0];
+      if(!s||S.ticket<s.costTicket)return;
+      var y=pane?pane.scrollTop:0;
+      S.ticket-=s.costTicket;ui.shopCounts[s.id]=(ui.shopCounts[s.id]||0)+1;applyReward(s.reward);
+      refreshUnderlying();showEvent("shop",y);
+      toast(s.ic+" "+s.t+" 교환 완료 · 남은 리롤권 "+S.ticket+"장");
+    };
+  });
+  var retire=document.getElementById("event-retire");
+  if(retire)retire.onclick=function(){closeModal();ui.tab="career";render()};
+}
+
+/* ---------- settings ---------- */
+function settingsMainHTML(){
+  var st=ui.settings;
+  return '<div class="grab"></div><div class="sheet-head"><div class="sh-mid"><h3>설정</h3></div>'
+    +'<button class="sheet-close" id="set-close" aria-label="설정 닫기">✕</button></div>'
+    +'<div class="profile-card"><div class="p-mid"><div class="p-label">선수 닉네임</div>'
+    +'<div class="p-nick">'+esc(S.nick)+'<button class="edit-btn" data-set-view="team" aria-label="닉네임과 팀 편집">✏️</button></div></div>'
+    +'<div class="p-id"><div class="p-label">랭킹 ID</div><b>'+ui.rankId+'</b><br>'
+    +'<button class="copy-btn" id="copy-rank-id">복사</button></div></div>'
+
+    +'<div class="set-sec">게임</div><div class="set-group">'
+    +'<button class="set-row" data-set-view="lang"><span class="s-ic">🌐</span><span class="s-name">언어</span>'
+    +'<span class="s-val">'+st.lang+'</span><span class="s-arrow">›</span></button>'
+    +'<div class="set-row"><span class="s-ic">💱</span><span class="s-name">통화</span><span class="seg">'
+    +["₩","¥","£","€","$"].map(function(c){
+      return '<button data-currency="'+c+'" class="'+(st.currency===c?"on":"")+'" aria-pressed="'+(st.currency===c)+'">'+c+'</button>';
+    }).join("")+'</span></div>'
+    +'<div class="set-row"><span class="s-ic">🌙</span><span class="s-name">화면</span><span class="seg">'
+    +'<button data-bright="1" class="'+(st.bright?"on":"")+'">밝게</button>'
+    +'<button data-bright="0" class="'+(!st.bright?"on":"")+'">어둡게</button></span></div>'
+    +'<button class="set-row" data-set-view="team"><span class="s-ic">🛡️</span><span class="s-name">팀 편집</span>'
+    +'<span class="s-val">이름 · 팀 컬러</span><span class="s-arrow">›</span></button></div>'
+
+    +'<div class="set-sec">소리·알림</div><div class="set-group">'
+    +'<div class="set-row"><span class="s-ic">🔊</span><span class="s-name">버튼 소리</span>'
+    +'<button class="switch '+(st.sound?"on":"")+'" data-toggle="sound" aria-label="버튼 소리 토글" aria-pressed="'+st.sound+'"></button></div>'
+    +'<div class="set-row"><span class="s-ic">🔔</span><span class="s-name">경기 알림</span>'
+    +'<button class="switch '+(st.notify?"on":"")+'" data-toggle="notify" aria-label="경기 알림 토글" aria-pressed="'+st.notify+'"></button></div></div>'
+
+    +'<div class="set-sec">도움</div>'
+    +'<div class="help-grid">'
+    +'<button class="help-btn" data-help="notice"><span class="h-ic">📣</span>공지</button>'
+    +'<button class="help-btn" data-help="faq"><span class="h-ic">❓</span>자주 묻는 질문</button>'
+    +'<button class="help-btn" data-help="currency"><span class="h-ic">🪙</span>코인과 리롤권</button></div>'
+    +'<div class="help-grid two">'
+    +'<button class="help-btn" data-help="bug"><span class="h-ic">🐞</span>버그 신고·건의하기</button>'
+    +'<button class="help-btn" data-help="rate"><span class="h-ic">⭐</span>앱 평가하기</button></div>'
+    +'<p class="muted" style="margin:18px 2px 0">문의는 버그 신고·건의하기에서 내용을 복사해 전달해주세요.<br>랭킹 기록 삭제 요청 시 랭킹 ID '+ui.rankId+'를 함께 보내주세요.</p>';
+}
+function settingsSubHTML(view){
+  var head=function(title){
+    return '<div class="grab"></div><button class="back-btn" id="set-back">‹ 설정</button>'
+      +'<div class="sheet-head"><div class="sh-mid"><h3>'+title+'</h3></div>'
+      +'<button class="sheet-close" id="set-close" aria-label="설정 닫기">✕</button></div><div style="height:12px"></div>';
+  };
+  if(view==="lang"){
+    return head("언어")+'<div class="set-group">'
+      +'<div class="set-row"><span class="s-name">한국어</span><span class="s-val">선택됨 ✓</span></div>'
+      +'<button class="set-row" data-lang-soon="English"><span class="s-name">English</span><span class="s-val" style="color:var(--sub)">준비 중</span></button>'
+      +'<button class="set-row" data-lang-soon="日本語"><span class="s-name">日本語</span><span class="s-val" style="color:var(--sub)">준비 중</span></button></div>'
+      +'<p class="muted">프로토타입에서는 한국어만 지원해요.</p>';
+  }
+  if(view==="team"){
+    var tc=teamColor(S.accent);
+    return head("팀 편집")
+      +'<div class="label" style="margin-top:0">선수 닉네임</div>'
+      +'<input type="text" id="set-nick" maxlength="10" value="'+esc(S.nick)+'">'
+      +'<div style="height:10px"></div><button class="big-btn" id="set-nick-save">닉네임 저장</button>'
+      +'<div class="label">팀 컬러 <span style="color:'+tc.hex+'">'+tc.name+'</span></div><div class="swatches">'
+      +TEAM_COLORS.map(function(c){
+        return '<button class="swatch '+(S.accent===c.hex?"on":"")+'" data-set-accent="'+c.hex+'" style="background:'+c.hex+';--sw:'+c.hex+'" aria-label="팀 컬러 '+c.name+'" aria-pressed="'+(S.accent===c.hex)+'"></button>';
+      }).join("")+'</div>'
+      +'<p class="muted">팀 컬러를 바꾸면 캐릭터 유니폼과 화면 포인트 컬러에 바로 반영돼요.</p>'
+      +'<div class="set-group"><div class="set-row"><span class="s-name">포지션</span><span class="s-val">'+S.pos.icon+" "+S.pos.name+'</span></div>'
+      +'<div class="set-row"><span class="s-name">현재 리그</span><span class="s-val">'+LEAGUES[leagueIdx()].name+'</span></div></div>';
+  }
+  if(view==="faq"){
+    return head("자주 묻는 질문")
+      +'<details class="notice" open><summary>코인은 어떻게 모아요?</summary><p>경기 승리, 접속 보상, 일일 미션, 출석 선물로 모아요. 자리가 비어 있는 동안에도 연습 수익이 쌓여요.</p></details>'
+      +'<details class="notice"><summary>리롤권은 어디에 써요?</summary><p>홈의 오늘의 선택 카드를 다른 카드로 바꿀 때 1장씩 써요. 이벤트 상점에서 코인·팬·트로피로 교환할 수도 있어요.</p></details>'
+      +'<details class="notice"><summary>강화는 실패하나요?</summary><p>아니요. 능력치와 장비 강화는 항상 성공하고, 하락도 없어요.</p></details>'
+      +'<details class="notice"><summary>시즌 보상은 언제 받아요?</summary><p>시즌 마감 때 최종 순위 기준으로 자동 지급돼요. 랭킹 탭의 보상 보기에서 내 구간을 확인할 수 있어요.</p></details>';
+  }
+  if(view==="currency"){
+    return head("코인과 리롤권")
+      +'<div class="set-group">'
+      +'<div class="set-row"><span class="s-ic">🪙</span><span class="s-name">코인</span><span class="s-val">'+fmt(S.coin)+'개</span></div>'
+      +'<div class="set-row"><span class="s-ic">🎟️</span><span class="s-name">리롤권</span><span class="s-val">'+fmt(S.ticket)+'장</span></div>'
+      +'<div class="set-row"><span class="s-ic">🏆</span><span class="s-name">트로피</span><span class="s-val">'+fmt(S.trophy)+'개</span></div>'
+      +'<div class="set-row"><span class="s-ic">💗</span><span class="s-name">팬</span><span class="s-val">'+fmt(S.fans)+'명</span></div></div>'
+      +'<p class="muted">코인은 강화와 장비에, 리롤권은 선택 카드 교체와 이벤트 상점 교환에 써요. 트로피는 보스전과 시즌 보상으로 모아요.</p>'
+      +'<button class="big-btn" id="set-to-shop">📣 이벤트 상점 가기</button>';
+  }
+  if(view==="bug"){
+    return head("버그 신고·건의하기")
+      +'<p class="muted" style="margin-top:0">불편한 점이나 바라는 기능을 적어주세요. 복사해서 전달하면 개발에 반영할게요.</p>'
+      +'<textarea id="bug-text" placeholder="예: 강화 버튼을 눌렀는데 코인이 줄지 않았어요"></textarea>'
+      +'<div style="height:11px"></div><button class="big-btn" id="bug-copy">📋 내용 복사하기</button>'
+      +'<p class="muted">랭킹 ID '+ui.rankId+'도 함께 복사돼요.</p>';
+  }
+  if(view==="rate"){
+    return head("앱 평가하기")
+      +'<p class="muted" style="text-align:center;margin-top:0">프로게이머 키우기, 어떠셨어요?</p>'
+      +'<div class="star-row">'+[1,2,3,4,5].map(function(n){
+        return '<button data-star="'+n+'" class="'+(n<=ui.rating?"on":"")+'" aria-label="'+n+'점">★</button>';
+      }).join("")+'</div>'
+      +'<p class="muted" style="text-align:center">'+(ui.rating?ui.rating+"점 평가 고마워요! 더 재미있게 만들게요 🎮":"별을 눌러 평가해주세요")+'</p>';
+  }
+  return settingsMainHTML();
+}
+function showSettings(view,scrollY){
+  showModal(view==="main"?settingsMainHTML():settingsSubHTML(view),"sheet");
+  var sheet=document.querySelector(".modal.sheet");
+  if(sheet&&scrollY)sheet.scrollTop=scrollY;
+  var keepY=function(){return sheet?sheet.scrollTop:0};
+  var closeBtn=document.getElementById("set-close");
+  if(closeBtn)closeBtn.onclick=closeModal;
+  var back=document.getElementById("set-back");
+  if(back)back.onclick=function(){showSettings("main")};
+  overlay.querySelectorAll("[data-set-view]").forEach(function(b){
+    b.onclick=function(){showSettings(b.dataset.setView)};
+  });
+  overlay.querySelectorAll("[data-help]").forEach(function(b){
+    b.onclick=function(){
+      if(b.dataset.help==="notice")showEvent("notice");
+      else showSettings(b.dataset.help);
+    };
+  });
+  var copyId=document.getElementById("copy-rank-id");
+  if(copyId)copyId.onclick=function(){copyText(ui.rankId,"📋 랭킹 ID "+ui.rankId+" 복사했어요")};
+  overlay.querySelectorAll("[data-currency]").forEach(function(b){
+    b.onclick=function(){
+      ui.settings.currency=b.dataset.currency;
+      showSettings("main",keepY());
+      toast("💱 통화 표시를 "+b.dataset.currency+"로 바꿨어요");
+    };
+  });
+  overlay.querySelectorAll("[data-bright]").forEach(function(b){
+    b.onclick=function(){
+      ui.settings.bright=b.dataset.bright==="1";
+      document.body.classList.toggle("bright",ui.settings.bright);
+      showSettings("main",keepY());
+      toast(ui.settings.bright?"☀️ 화면을 밝게 바꿨어요":"🌙 화면을 어둡게 바꿨어요");
+    };
+  });
+  overlay.querySelectorAll("[data-toggle]").forEach(function(b){
+    b.onclick=function(){
+      var k=b.dataset.toggle;
+      ui.settings[k]=!ui.settings[k];
+      showSettings("main",keepY());
+      toast(k==="sound"
+        ?(ui.settings.sound?"🔊 버튼 소리를 켰어요":"🔇 버튼 소리를 껐어요")
+        :(ui.settings.notify?"🔔 경기 알림을 켰어요":"🔕 경기 알림을 껐어요"));
+    };
+  });
+  overlay.querySelectorAll("[data-lang-soon]").forEach(function(b){
+    b.onclick=function(){toast("🌐 "+b.dataset.langSoon+"는 준비 중이에요")};
+  });
+  var nickSave=document.getElementById("set-nick-save");
+  if(nickSave)nickSave.onclick=function(){
+    var v=document.getElementById("set-nick").value.trim();
+    if(!v){toast("닉네임을 입력해주세요");return}
+    S.nick=v;draft.nick=v;
+    refreshUnderlying();showSettings("team");
+    toast("✏️ 닉네임을 "+v+"(으)로 바꿨어요");
+  };
+  overlay.querySelectorAll("[data-set-accent]").forEach(function(b){
+    b.onclick=function(){
+      S.accent=b.dataset.setAccent;draft.accent=S.accent;
+      refreshUnderlying();showSettings("team");
+      toast("🎨 팀 컬러를 "+teamColor(S.accent).name+"(으)로 바꿨어요");
+    };
+  });
+  var toShop=document.getElementById("set-to-shop");
+  if(toShop)toShop.onclick=function(){showEvent("shop")};
+  var bugCopy=document.getElementById("bug-copy");
+  if(bugCopy)bugCopy.onclick=function(){
+    var v=document.getElementById("bug-text").value.trim();
+    if(!v){toast("내용을 먼저 적어주세요");return}
+    copyText("[프로게이머 키우기 건의] 랭킹 ID "+ui.rankId+"\n"+v,"📋 건의 내용을 복사했어요");
+  };
+  overlay.querySelectorAll("[data-star]").forEach(function(b){
+    b.onclick=function(){
+      ui.rating=+b.dataset.star;
+      showSettings("rate");
+      toast("⭐ "+ui.rating+"점 평가 고마워요!");
+    };
+  });
+}
+
+/* ---------- modal & ad simulation ---------- */
+function showModal(inner,cls){
+  overlay.innerHTML='<div class="modal-bg" id="modal-bg"><div class="modal '+(cls||"")+'">'+inner+'</div></div>';
+  applyTeamArt();
+  document.getElementById("modal-bg").addEventListener("click",function(e){if(e.target.id==="modal-bg")closeModal()});
+}
+function closeModal(){overlay.innerHTML=""}
+function showAd(onDone){
+  var sec=3;
+  showModal('<div class="ad-box"><span class="adtag">AD · 프로토타입 시뮬레이션</span>'
+    +'<div style="font-size:44px">📺</div><b>보상형 광고 자리예요</b>'
+    +'<p class="muted">실제 출시 버전에서는 토스 리워드 광고가 재생돼요.<br>광고는 항상 선택형이고, 안 봐도 진행할 수 있어요.</p>'
+    +'<b style="color:var(--gold)" id="ad-count">'+sec+'초 후 보상 지급</b></div>'
+    +'<button class="ghost-btn" id="ad-skip">그만 보기 (보상 없음)</button>');
+  document.getElementById("ad-skip").onclick=function(){clearInterval(iv);closeModal();render()};
+  var iv=setInterval(function(){
+    sec--;
+    var el=document.getElementById("ad-count");
+    if(!el){clearInterval(iv);return}
+    if(sec<=0){clearInterval(iv);closeModal();onDone()}
+    else el.textContent=sec+"초 후 보상 지급";
+  },1000);
+}
+
+/* button sound (설정에서 끌 수 있어요) */
+var audioCtx=null;
+document.addEventListener("click",function(e){
+  if(!S||!ui.settings.sound||!e.target.closest("button"))return;
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type="sine";o.frequency.value=660;
+    g.gain.setValueAtTime(0.035,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+0.09);
+    o.connect(g);g.connect(audioCtx.destination);
+    o.start();o.stop(audioCtx.currentTime+0.1);
+  }catch(err){}
+});
+
+/* offline ticker */
+setInterval(function(){
+  var el=document.getElementById("offline-amt");
+  if(el)el.textContent=fmt(offlineAmt());
+},1000);
+
+render();
+</script>
+</body>
+</html>
