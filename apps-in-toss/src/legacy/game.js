@@ -1994,6 +1994,22 @@ var TROPHY_SHOP=[
  {id:"trophy-title",ic:"👑",t:"한정 칭호 '트로피 사냥꾼'",d:"프로필에 표시되는 한정 칭호 (1회)",cost:3,once:"title"}
 ];
 function trophyShopOwned(item){return (item.once==="frame"&&S.frame)||(item.once==="title"&&!!S.title)}
+/* 이벤트 모달 좌측 메뉴 빨간 점: 지금 바로 받거나 교환할 수 있는 보상이 있는 메뉴에만 켜요.
+   · 출석 선물(attend): 오늘 출석 보상을 아직 받지 않았을 때
+   · 이벤트 상점(shop): 보유 리롤권·트로피로 바로 교환할 수 있는 보상이 있을 때
+   · 시즌 패키지(deal)는 코인으로 사는 구매, 은퇴 보상(retire)은 되돌릴 수 없는 커리어 선택,
+     공지(notice)는 읽지 않음 상태가 없어 빨간 점을 띄우지 않아요. */
+function shopExchangeReady(){
+  if(SHOP.some(function(sh){return S.ticket>=sh.costTicket}))return true;
+  return TROPHY_SHOP.some(function(t){return !trophyShopOwned(t)&&S.trophy>=t.cost});
+}
+function eventNavDots(){
+  return {deal:false,attend:attendClaimable(),shop:shopExchangeReady(),retire:false,notice:false};
+}
+function eventNavHasDot(){
+  var d=eventNavDots();
+  return !!(d.deal||d.attend||d.shop||d.retire||d.notice);
+}
 /* 트로피 1개 → 코인 교환 보상: 현재 스테이지 비례 (200 + 스테이지×12). S.stage는 0-indexed(0 = 1스테이지) */
 function trophyStageNum(){return Math.max(1,Math.min(64,(S.stage||0)+1))}
 function trophyCoinReward(){var stNum=trophyStageNum();return 200+stNum*12}
@@ -2032,7 +2048,9 @@ function renderUtilbar(){
   if(!S){bar.hidden=true;return}
   bar.hidden=false;
   var gifts=giftItems().length;
-  var eventDot=gifts>0&&ui.eventHideDate!==todayKey();
+  /* 상단 이벤트 빨간 점은 이벤트 모달 좌측 메뉴 빨간 점(출석 선물·이벤트 상점)과 1:1로 동기화해요.
+     (선물함에 쌓인 데뷔·시즌 보상은 선물함 버튼 숫자 배지로 따로 표시) */
+  var eventDot=eventNavHasDot()&&ui.eventHideDate!==todayKey();
   bar.innerHTML='<div class="util-left">'
     +'<button class="pill" id="util-coin" aria-label="코인 충전"><span>🪙</span><span class="pnum">'+fmt(S.coin)+'</span><span class="plus">+</span></button>'
     +'<button class="pill" id="util-trophy" aria-label="트로피와 랭킹 보기"><span>🏆</span><span class="pnum">'+fmt(S.trophy)+'</span></button>'
@@ -2316,7 +2334,7 @@ function eventPaneHTML(tab){
 }
 function showEvent(tab,scrollY){
   ui.eventTab=tab||ui.eventTab;
-  var claimable=attendClaimable()?1:0;
+  var navDots=eventNavDots();
   var side=[
     ["deal","시즌 패키지","코인 교환"],
     ["attend","출석 선물","오늘 "+((ui.attendDay-1)%14+1)+"일차"],
@@ -2329,9 +2347,10 @@ function showEvent(tab,scrollY){
     +'<button class="sheet-close" id="event-x" aria-label="이벤트 닫기">✕</button></div>'
     +'<div class="event-body"><div class="event-side">'
     +side.map(function(s){
-      return '<button class="'+(ui.eventTab===s[0]?"on":"")+'" data-event-tab="'+s[0]+'">'+s[1]
-        +'<small>'+s[2]+'</small>'
-        +(s[0]==="attend"&&claimable>0?'<span class="rdot"></span>':"")+'</button>';
+      var dot=!!navDots[s[0]];
+      return '<button class="'+(ui.eventTab===s[0]?"on":"")+'" data-event-tab="'+s[0]+'"'+(dot?' data-dot="1" aria-label="'+s[1]+' · 받을 보상 있음"':"")+'>'
+        +'<span class="ev-nav-name">'+s[1]+(dot?'<span class="ev-nav-dot" aria-hidden="true"></span>':"")+'</span>'
+        +'<small>'+s[2]+'</small></button>';
     }).join("")
     +'</div><div class="event-pane" id="event-pane">'+eventPaneHTML(ui.eventTab)+'</div></div>'
     +'<div class="event-foot"><button class="hide-today'+(ui.eventHideDate===todayKey()?" on":"")+'" id="event-hide" aria-pressed="'+(ui.eventHideDate===todayKey())+'">'
@@ -2812,6 +2831,13 @@ document.addEventListener("visibilitychange",function(){
     if(audioCtx&&audioCtx.state==="suspended"){try{audioCtx.resume()}catch(e){}}
   }
 });
+/* 검증용 읽기 전용 이벤트 메뉴 빨간 점 상태 (UI 동작에는 쓰이지 않아요) */
+window.__pgEventDotState=function(){
+  var d=eventNavDots();
+  var any=eventNavHasDot();
+  return {dots:d,any:any,top:!!(any&&ui.eventHideDate!==todayKey()),hideToday:ui.eventHideDate===todayKey(),
+    attendClaimable:attendClaimable(),shopReady:shopExchangeReady()};
+};
 /* 검증용 읽기 전용 오디오 상태 (UI 동작에는 쓰이지 않아요) */
 window.__pgAudioState=function(){
   initBgm();
