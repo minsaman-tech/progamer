@@ -618,4 +618,71 @@ details.notice p{color:var(--sub);font-size:13px;line-height:1.65;margin:9px 0 0
 .legal{color:var(--sub);font-size:13.5px;line-height:1.75;text-align:left}
 .legal h4{color:var(--txt);font-size:15px;margin:18px 0 6px}
 .legal p{margin:0 0 8px}
+/* ================= v13 초반 이탈 방지 15종 ================= */
+.big-btn.green{background:linear-gradient(180deg,#6cf3c8,#14c292);color:#03291c;box-shadow:0 0 22px rgba(46,230,168,.45),0 10px 24px rgba(0,0,0,.35)}
+.big-btn.gold{background:linear-gradient(180deg,#ffe27a,#ffb52e);color:#3a2700;box-shadow:0 0 22px rgba(255,201,77,.5),0 10px 24px rgba(0,0,0,.35)}
+.practice-btn{font-size:14.5px;line-height:1.35;padding:13px 10px}
+/* #1 추천 강화 버튼 */
+.rec-up-btn{width:100%;padding:14px 12px;border-radius:15px;font-weight:900;font-size:15.5px;letter-spacing:-.2px;
+  color:#3a2700;background:linear-gradient(180deg,#ffe27a,#ffb52e);border:1.5px solid #ffe89a;
+  box-shadow:0 0 20px rgba(255,201,77,.45),0 8px 18px rgba(0,0,0,.3)}
+.rec-up-btn:disabled{background:var(--panel2);color:var(--sub);border-color:var(--line);box-shadow:none;opacity:.75}
+.rec-up-wrap{margin:-2px 0 12px}
+/* #10 보스 재도전 보정 배지 */
+.retry-badge{display:block;width:max-content;margin:0 auto 10px;padding:6px 14px;border-radius:999px;font-weight:900;font-size:12.5px;
+  color:#03222b;background:linear-gradient(90deg,#7cf7d3,#2ee6a8);box-shadow:0 0 16px rgba(46,230,168,.55);animation:pop-in .4s ease}
+.retry-note{color:var(--mint);font-weight:900}
+/* #16 첫 경기 어빌리티 안내 말풍선 + 반짝임 */
+.ability-wrap{position:relative}
+.ability-tip{position:relative;margin-top:10px;padding:10px 14px;border-radius:14px;text-align:center;
+  font-weight:900;font-size:14px;color:#3a2700;background:linear-gradient(180deg,#ffe27a,#ffc94d);
+  border:1.5px solid #fff0b0;box-shadow:0 0 20px rgba(255,201,77,.6);animation:tip-bob .9s ease-in-out infinite}
+.ability-tip::after{content:"";position:absolute;left:50%;bottom:-8px;transform:translateX(-50%) rotate(45deg);
+  width:14px;height:14px;background:#ffc94d;border-right:1.5px solid #fff0b0;border-bottom:1.5px solid #fff0b0}
+@keyframes tip-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.ability-btn.tip-pulse{border-color:var(--gold);animation:ability-tip-pulse .7s ease-in-out infinite}
+@keyframes ability-tip-pulse{0%,100%{box-shadow:0 0 12px rgba(255,201,77,.45)}50%{box-shadow:0 0 30px rgba(255,201,77,.95)}}
+/* #9 선수 생성 화면 */
+.pos-btn{position:relative;padding-top:9px}
+.pos-badge{display:inline-block;font-size:8.5px;font-weight:900;line-height:1.2;padding:2px 4px;border-radius:6px;
+  background:var(--gold);color:#3a2700;white-space:nowrap;letter-spacing:-.3px;margin-bottom:-2px}
+.pos-line{display:flex;align-items:center;flex-wrap:wrap;gap:4px;padding:12px 0 4px;font-weight:900;font-size:14.5px;line-height:1.45}
+.pos-line .muted{font-weight:800 !important}
+.skill-toggle{display:block;width:100%;text-align:left;background:none;color:var(--cyan);font-weight:900;font-size:13.5px;padding:9px 0;min-height:38px}
+/* #12 루키 7일 목표 */
+.rookie-card{padding:13px 14px;margin-bottom:12px;border-color:rgba(46,230,168,.45);
+  box-shadow:0 0 18px rgba(46,230,168,.14),0 10px 28px rgba(0,0,0,.35)}
+.rookie-card .rg-head{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-bottom:9px}
+.rookie-card .rg-head b{font-weight:900}
+.rookie-card .rg-prog{margin-left:auto;font-weight:900;font-size:12.5px;color:var(--mint)}
+.rookie-card .rg-dot{width:8px;height:8px;border-radius:50%;background:#ff4d4f;box-shadow:0 0 8px rgba(255,77,79,.85);animation:ev-dot-pulse 1.6s ease-in-out infinite}
+.rg-bar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.rg-cell{position:relative;background:rgba(7,12,40,.7);border:1.5px solid rgba(30,230,255,.16);border-radius:11px;
+  padding:6px 1px 5px;min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--sub)}
+.rg-cell .rg-n{font-weight:900;font-size:12.5px;line-height:1.1}
+.rg-cell .rg-lb{font-weight:900;font-size:9.5px;letter-spacing:-.3px}
+.rg-cell.locked{opacity:.45}
+.rg-cell.open{border-color:rgba(30,230,255,.5);color:var(--txt)}
+.rg-cell.done{border-color:rgba(255,201,77,.7);color:var(--gold)}
+.rg-cell.claim{border-color:var(--gold);background:rgba(255,201,77,.14);color:var(--gold);box-shadow:0 0 12px rgba(255,201,77,.35)}
+.rg-cell.claimed{background:rgba(46,230,168,.14);border-color:rgba(46,230,168,.55);color:var(--mint);opacity:.85}
+.rg-cdot{position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:#ff4d4f;box-shadow:0 0 7px rgba(255,77,79,.85);animation:ev-dot-pulse 1.6s ease-in-out infinite}
+.rookie-card .rg-next{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:9px;font-size:12.5px;color:var(--sub);font-weight:800;line-height:1.45}
+.rookie-card .rg-next b{color:var(--txt)}
+.rookie-card .rg-next .small-btn{margin-left:auto;padding:8px 14px;min-height:36px}
+.rookie-done{padding:11px 14px}
+.rookie-card .rg-done{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:13.5px;color:var(--mint)}
+/* #15 승급 커리어 카드 공유 · #14 루키 프레임 */
+.avatar-mini.rookie-framed,.greet .gthumb.rookie-framed{box-shadow:0 0 0 3px var(--mint),0 0 20px rgba(46,230,168,.7)}
+.topbar .avatar-mini.rookie-framed{outline:2px solid rgba(46,230,168,.75);outline-offset:2px}
+/* #6 다음 접속 예고 카드 */
+.next-card{margin-top:14px;padding:14px 14px 12px;border-radius:18px;text-align:left;
+  background:linear-gradient(180deg,rgba(46,230,168,.14),rgba(30,230,255,.07));border:1.5px solid rgba(46,230,168,.55);box-shadow:0 0 20px rgba(46,230,168,.18)}
+.next-card .nc-head{font-weight:900;font-size:16.5px;margin-bottom:8px;color:var(--mint)}
+.next-card .nc-extra{font-weight:800;font-size:13px;line-height:1.55;margin-bottom:9px;padding-bottom:8px;border-bottom:1px solid rgba(46,230,168,.3)}
+.next-card .nc-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding:7px 0;border-bottom:1px dashed rgba(30,230,255,.16);font-size:13px}
+.next-card .nc-row:last-of-type{border-bottom:0}
+.next-card .nc-row span{color:var(--sub);font-weight:800;flex:none}
+.next-card .nc-row b{font-weight:900;text-align:right;margin-left:auto;word-break:keep-all}
+.next-card .nc-row small{flex-basis:100%;text-align:right;color:var(--sub);font-size:11.5px;font-weight:800;line-height:1.45}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
