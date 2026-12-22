@@ -235,6 +235,23 @@ h2.sec .cyan{color:var(--cyan)}
 .node .nright{margin-left:auto;font-size:12px;font-weight:900;color:var(--cyan);flex:none}
 .league-head{display:flex;align-items:center;gap:8px;margin:18px 2px 9px;font-weight:900;font-size:15.5px}
 .league-head .chip{background:rgba(30,230,255,.12);color:var(--cyan);border:1px solid var(--line)}
+/* v16: AI 라이벌 선수 8종(rival-1~8) + 리그 테마 아바타 테두리·보스 왕관 배지 */
+.fighter .fimg,.node .nimg{position:relative}
+.fighter.opp .fimg img.rival{transform:scale(1.08);transform-origin:center 30%}
+.node .nimg img.rival{transform:scale(1.08);transform-origin:center 30%}
+.fimg.lg-0,.nimg.lg-0{--lgc:#a9bdd8}   /* 동네 PC방 대회: 그레이/시안 */
+.fimg.lg-1,.nimg.lg-1{--lgc:#2ee6a8}   /* 지역 아마추어: 민트 */
+.fimg.lg-2,.nimg.lg-2{--lgc:#5cb8ff}   /* 아카데미: 블루 */
+.fimg.lg-3,.nimg.lg-3{--lgc:#9d6bff}   /* 2부 리그: 퍼플 */
+.fimg.lg-4,.nimg.lg-4{--lgc:#ff7a45}   /* 1부 리그: 레드/오렌지 */
+.fimg.lg-5,.nimg.lg-5{--lgc:#ffe9a8}   /* 아시아 컵(국대): 화이트/골드 */
+.fimg.lg-6,.nimg.lg-6{--lgc:#ffc94d}   /* 월드 챔피언십 예선: 골드/네온 */
+.fimg.lg-7,.nimg.lg-7{--lgc:#ffd76a}   /* 월드 챔피언십 결승: 골드/네온 */
+.fighter.opp .fimg[class*="lg-"]{border-color:var(--lgc);box-shadow:0 0 16px color-mix(in srgb,var(--lgc) 55%,transparent)}
+.node .nimg[class*="lg-"]{border-color:var(--lgc);box-shadow:0 0 10px color-mix(in srgb,var(--lgc) 38%,transparent)}
+.fighter.opp .fimg.boss-av[class*="lg-"],.node .nimg.boss-av[class*="lg-"]{border-color:var(--gold);box-shadow:0 0 18px rgba(255,201,77,.6)}
+.fighter .fimg.boss-av::after,.node .nimg.boss-av::after{content:"👑";position:absolute;top:1px;right:2px;font-size:16px;line-height:1;z-index:2;filter:drop-shadow(0 1px 3px rgba(0,0,0,.85))}
+.node .nimg.boss-av::after{font-size:12px;top:0;right:1px}
 
 /* missions */
 .mission{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid rgba(30,230,255,.14)}

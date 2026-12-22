@@ -64,6 +64,15 @@ var EQUIP_COSTS=[220,650,1600,3000,5500,10000,18000]; /* 다음 등급 업그레
 var EQUIP_TROPHY_COSTS=[0,0,0,0,1,2,3,0]; /* 승급 대상 등급 기준 트로피 재료: 초월(인덱스 5) 1개 · 불멸(6) 2개 · 월드챔피언(7) 3개. 현재 등급 인덱스로 조회 (신화 lv4→초월=1, 초월 lv5→불멸=2, 불멸 lv6→월드챔피언=3) */
 var OPP_A=["번개","새벽","폭풍","그림자","불꽃","얼음","질풍","무적","황금","심야","폭주","고요한","날쌘","묵직한","반짝이는","잠자는"];
 var OPP_B=["늑대","매","호랑이","여우","용","곰","독수리","표범","기사","해적","닌자","로봇","유령","왕","검사","사수"];
+/* v16: 64스테이지 상대 이름을 전부 다르게 — 스테이지 16개 블록(4라운드)마다 형용사 순환은 같고 명사만 +3씩 이동해 A×B 조합 64개가 절대 겹치지 않음 */
+var OPP_NAMES=(function(){
+  var arr=[];
+  for(var st=0;st<64;st++){
+    var r=st%16,q=Math.floor(st/16);
+    arr.push(OPP_A[(r*7+3)%16]+OPP_B[(r*11+5+q*3)%16]);
+  }
+  return arr;
+})();
 var CHOICE_POOL=[
  {q:"결승 전날 밤, 어떻게 보낼까?",opts:[
    {ic:"🌙",t:"밤샘 연습",d:"마지막까지 손을 푼다",g:"에임 +2",fx:{aim:2}},
@@ -462,7 +471,7 @@ function leagueIdx(){return Math.min(7,Math.floor(S.stage/8))}
 function isBoss(st){return st%8===7}
 function equipBonus(){var b=0;EQUIP.forEach(function(e){b+=GRADE_BONUS[S.equip[e.id]]||0});return b}
 function power(){return calcPower(S.stats,S.equip);}
-function oppName(st){return OPP_A[(st*7+3)%OPP_A.length]+OPP_B[(st*11+5)%OPP_B.length]}
+function oppName(st){return OPP_NAMES[st]}
 function oppPower(st){if(st===7)return FIRST_BOSS_POWER;return Math.round(58+st*13+0.2*st*st+(isBoss(st)?26+0.4*st:0))} /* v10 곡선 유지 · v13: 1리그 보스(스테이지 8)만 140 고정 */
 /* 보스 재도전 보정: 같은 보스에게 진 횟수 × 10% (최대 -30%) · 일반 스테이지에는 절대 적용하지 않음 */
 function bossRetryPct(st){
@@ -1150,20 +1159,36 @@ function loadGame(){
 
 /* ---------- character art (growth stages 1-9) ---------- */
 function charSrc(tier){return "assets/char-"+(tier+1)+".webp"} /* tier 0..7 leagues, 8 = legend */
-/* v15: 상대 캐릭터를 그 스테이지가 속한 리그 단계로 정렬 — 일반 상대는 같은 리그 단계, 보스는 한 단계 위(최종 보스 st 63은 전설 char-9) */
+/* v15 호환: 상대 캐릭터 리그 단계 (v16부터 일반 상대는 rival-1~8.webp 8종을 씀) */
 function oppTier(st){
   if(isBoss(st))return Math.min(8,Math.floor(st/8)+1);
   return Math.min(7,Math.floor(st/8));
 }
-/* v15: 같은 리그 안에서도 스테이지마다 색감·채도·명도만 살짝 변주 (모자·유니폼 글자가 거꾸로 보이지 않게 좌우 반전은 쓰지 않음) */
+/* v16: 라이벌 선수 8종(rival-1~8.webp) 배정
+   - 각 리그 8스테이지(일반 7명 + 보스 1명)가 rival-1~8을 정확히 한 번씩 씀 (리그 안 중복 0)
+   - 보스는 같은 리그 일반 7명이 쓰지 않은 나머지 1개 라이벌 (금빛 크라운 테두리)
+   - 최종 보스(st 63)만 전설 char-9.webp 유지 */
+function oppRivalIdx(st){
+  var lg=Math.min(7,Math.floor(st/8));
+  if(isBoss(st))return st===63?-1:(7+lg*3)%8;
+  return ((st%8)+lg*3)%8;
+}
+function oppSrc(st){
+  var ri=oppRivalIdx(st);
+  return ri<0?charSrc(8):"assets/rival-"+(ri+1)+".webp";
+}
+/* v16: 서로 다른 얼굴·헤어·유니폼이 이미 들어 있어 hue-rotate 없이 아주 미세한 채도·밝기만 변주 (피부톤 원색 유지) */
 function oppFilter(st){
-  var hue=((st*37)%49)-24; /* -24..+24도 — 피부·머리톤이 기괴해지지 않는 범위 */
-  var sat=(0.95+((st*13)%4)*0.05).toFixed(2); /* 0.95 / 1.00 / 1.05 / 1.10 */
-  var bri=(0.98+((st*7)%4)*0.02).toFixed(2); /* 0.98 / 1.00 / 1.02 / 1.04 */
-  return "hue-rotate("+hue+"deg) saturate("+sat+") brightness("+bri+")";
+  var sat=(0.98+((st*13)%3)*0.02).toFixed(2); /* 0.98 / 1.00 / 1.02 */
+  var bri=(1.00+((st*7)%3)*0.01).toFixed(2); /* 1.00 / 1.01 / 1.02 */
+  return "saturate("+sat+") brightness("+bri+")";
+}
+/* v16: 아바타 프레임에 리그 테마 색 테두리·보스 왕관 배지용 클래스 */
+function oppFrameCls(st){
+  return "lg-"+Math.min(7,Math.floor(st/8))+(isBoss(st)?" boss-av":"");
 }
 function oppImg(st,cls){
-  return '<img class="char '+(cls||"")+'" src="'+charSrc(oppTier(st))+'" alt="상대 선수 '+oppName(st)+'" style="filter:'+oppFilter(st)+'">';
+  return '<img class="char rival '+(cls?cls+" ":"")+oppFrameCls(st)+'" src="'+oppSrc(st)+'" alt="상대 선수 '+oppName(st)+'" data-stage="'+st+'" data-rival="'+oppRivalIdx(st)+'" style="filter:'+oppFilter(st)+'">';
 }
 /* ---------- team color: recolor my character's uniform/trim ----------
    Each stage art has its own accent hue; rotate only clearly saturated
@@ -1518,7 +1543,7 @@ function renderHome(){
    +'<div class="fname">'+esc(S.nick)+'</div><div class="fpow">전투력 '+power()+'</div>'
    +'<div class="hpbar"><div class="hpfill" id="myhp" style="width:'+myHP+'%;background:linear-gradient(90deg,#0fb8d8,#1ee6ff)"></div></div></div>'
    +'<div class="vs-badge">VS</div>'
-   +'<div class="fighter opp" id="fighter-opp"><div class="fimg">'+oppImg(st)+'</div>'
+   +'<div class="fighter opp" id="fighter-opp"><div class="fimg '+oppFrameCls(st)+'">'+oppImg(st)+'</div>'
    +'<div class="fname">'+oppName(st)+(boss?" 👑":"")+'</div><div class="fpow">전투력 '+oppPowerEff(st)+'</div>'
    +'<div class="hpbar"><div class="hpfill" id="ophp" style="width:'+opHP+'%;background:linear-gradient(90deg,#ff6b6b,#ff3ea5)"></div></div></div></div>'
    +'<p class="muted" style="text-align:center;margin:13px 0 0">'+matchupText(power(),oppPowerEff(st))+'</p>'
@@ -2049,7 +2074,7 @@ function renderLeague(){
     for(var i=0;i<8;i++){
       var s=l*8+i,boss=isBoss(s);
       var cls=s<S.stage?"done":s===S.stage?"now":"";
-      html+='<div class="node '+cls+(boss?" boss":"")+'"><div class="nimg">'+oppImg(s)+'</div>'
+      html+='<div class="node '+cls+(boss?" boss":"")+'"><div class="nimg '+oppFrameCls(s)+'">'+oppImg(s)+'</div>'
         +'<div><div class="nname">'+oppName(s)+(boss?" 👑 보스전":"")+'</div>'
         +'<div class="nsub">스테이지 '+(s+1)+' · 전투력 '+oppPower(s)+(boss?" · 승리 시 트로피 +2":"")+'</div></div>'
         +'<div class="nright">'+(s<S.stage?"✓ 클리어":s===S.stage?"도전 중":"")+'</div></div>';
@@ -3444,6 +3469,8 @@ window.__progamer={
   ownedTitlesList:ownedTitlesList,hasOwnedTitle:hasOwnedTitle,equipTitle:equipTitle,trophyShopOwned:trophyShopOwned,
   /* v15 검증·디버그용 */
   oppTier:oppTier,oppFilter:oppFilter,oppImg:oppImg,isBoss:isBoss,charSrc:charSrc,get LEAGUES(){return LEAGUES},
+  /* v16 검증·디버그용 */
+  oppName:oppName,oppSrc:oppSrc,oppRivalIdx:oppRivalIdx,oppFrameCls:oppFrameCls,get OPP_NAMES(){return OPP_NAMES},
   get ATTEND(){return ATTEND},get ROOKIE_GOALS(){return ROOKIE_GOALS},get GRADE_BONUS(){return GRADE_BONUS},get TROPHY_SHOP(){return TROPHY_SHOP}
 };
 
