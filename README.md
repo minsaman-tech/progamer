@@ -1,10 +1,11 @@
 # 프로게이머 키우기
 
 PC방 알바생에서 월드챔피언까지, 하루 3분씩 키우는 e스포츠 커리어 방치형 게임 (토스 인앱 프로토타입).
-단일 파일 `index.html`로 동작하며, 캐릭터 이미지는 `assets/char-1.webp` ~ `assets/char-9.webp`(성장 1~9단계)를 사용해요.
+현재 최신 코드는 **`apps-in-toss/`** (Vite + TypeScript 앱인토스 프로젝트)에 있어요. 루트 `index.html`은 초기 단일 파일 프로토타입(레거시)이라 그대로 유지해 둡니다.
 
 ## 구성
-- `index.html` — 화면·스타일·게임 로직 전체 (외부 의존성 없음, Pretendard 폰트만 CDN)
+- **`apps-in-toss/`** — 앱인토스 빌더블 프로젝트 전체 소스 (아래 「앱인토스 프로젝트」 참고)
+- `index.html` — 초기 단일 파일 프로토타입(레거시). 화면·스타일·게임 로직 전체가 한 파일에 들어 있어요 (외부 의존성 없음, Pretendard 폰트만 CDN)
 - `window.ProgamerPlatform` — 앱인토스(토스 앱) 웹뷰 브리지. 없으면 아래 웹 폴백으로 동작해요.
 
 ## 수익 모델
@@ -48,6 +49,22 @@ PC방 알바생에서 월드챔피언까지, 하루 3분씩 키우는 e스포츠
   시즌이 바뀌면 지난 시즌 점수·티어 기준 **주간 티어 보상**(브론즈~챌린저, 코인·리롤권·트로피)이 선물함에 1회 자동 지급(`ui.seasonPaid` 중복 방지 + `ui.seasonGifts` 선물함 입고).
   순위권 보상(1위·2~3위·4~10위·상위 10%·상위 30%)은 `전체 순위 리더보드(토스 게임센터) 연동 후 오픈 예정`으로 표기만 하고 지금은 지급하지 않음. 통산 승리·스테이지·장비·계승 포인트·명예의 전당은 유지.
 - **트로피 소비처**: 이벤트 상점에서 트로피로 코인·리롤권·프로필 프레임·한정 칭호를 교환.
+  코인 교환량은 현재 스테이지 비례 `trophyCoinReward() = 300 + 스테이지×10` (표시 스테이지 기준, 최대 64스테이지).
 - **명예의 전당**: 커리어 탭에서 은퇴하면 기록이 추가되고 `localStorage`(브리지 저장소)에 유지돼요.
 - **닉네임**: 2~10자 한글·영문·숫자·`_`, 예약어·상대 선수 이름·명예의 전당·기존 기록과 중복 불가. 중복확인 후에만 시작 가능.
   욕설·비속어·초성 변형(`ㅅㅂ`, `ㅂㅅ` 등)·영문/리트 표기 금지어(`BAD_WORDS`)를 공백·기호·숫자 정규화 후 검사 → `사용할 수 없는 표현이 포함돼 있어요.` (온보딩·설정 닉네임 변경 양쪽 적용).
+
+## 앱인토스 프로젝트 (`apps-in-toss/`)
+2026-12-22 작업분(`20261222-9` 기준)을 옮겨 둔 최신 소스예요. 앱인토스 콘솔·빌드 설정은 `apps-in-toss.config.ts` (`appName: 'progamer-raising'`, `webBundleDir: 'dist'`).
+
+- `src/main.ts` — 진입점·부트스트랩
+- `src/platform.ts` — `@apps-in-toss/web-framework` 브리지(저장소·보상형 광고·게임센터·리뷰·분석·햅틱)
+- `src/legacy/game.js` · `src/styles/style.css` — 게임 로직·스타일
+- `public/assets/` — 캐릭터 9종(`char-1..9.webp`)·티어 엠블럼 6종(`tier-*.webp`)
+- `console-assets/` — 앱인토스 콘솔 등록용 스크린샷 4장(636×1048)·썸네일(1932×828)
+- `app-logo-user-600.png` — 앱 로고 600×600
+- `scripts/` — 콘솔 에셋·로고·썸네일 생성 스크립트(Python)
+- 빌드: `cd apps-in-toss && npm install && npm run build` → `dist/` 생성 → `ait build`로 `progamer-raising.ait` 생성
+- git 제외(`apps-in-toss/.gitignore`): `node_modules/`, `dist/`, `*.ait`, `_source_index.html`
+
+> ⚠️ **테스트 광고 ID 포함** — `apps-in-toss/src/platform.ts`의 `AD_GROUP_ID = 'ait-ad-test-rewarded-id'`는 앱인토스 테스트용 광고 그룹 ID예요. 정식 검토 요청 전에 실제 발급 ID로 교체해야 합니다.
