@@ -269,7 +269,7 @@ function defaultUI(){
     rankTab:"season",rankJoined:true,hall:[],
     giftHistory:[],eventTab:"attend",eventHideDate:"",
     dealsBought:{},shopCounts:{},rating:0,rankId:"#PG"+Math.floor(1000+Math.random()*9000),
-    settings:{bright:false,sound:true},battleSpeed:1,
+    settings:{bright:false,sound:true,bgm:true},battleSpeed:1,
     condAdUsed:0,adCoinUsed:0,adOfflineUsed:0,
     seasonKey:"",seasonPaid:{},seasonGifts:[]};
 }
@@ -597,9 +597,9 @@ function condRecoverOnce(){
   ui.condAdUsed=(ui.condAdUsed||0)+1;
 }
 function recoverCondByAd(after,toastMsg){
-  if(condAdLeft()<=0){toast("📺 "+AD_EXHAUSTED_MSG);return}
+  if(condAdLeft()<=0){toast("📺 "+AD_EXHAUSTED_MSG);playSfx("error");return}
   syncCondition();
-  if(S.cond>=COND_MAX){toast("🔋 컨디션이 이미 가득 찼어요 ("+S.cond+"/"+COND_MAX+")");return}
+  if(S.cond>=COND_MAX){toast("🔋 컨디션이 이미 가득 찼어요 ("+S.cond+"/"+COND_MAX+")");playSfx("error");return}
   showAd(function(){
     condRecoverOnce();
     if(after)after();
@@ -611,8 +611,8 @@ function recoverCondByAd(after,toastMsg){
    성공하면 true, 실패(이미 가득 참 · 리롤권 부족)하면 false를 돌려줘요. */
 function recoverCondByTicket(after){
   syncCondition();
-  if(S.cond>=COND_MAX){toast("🔋 컨디션이 이미 가득 찼어요 ("+S.cond+"/"+COND_MAX+")");return false}
-  if(S.ticket<TICKET_COND_COST){toast("🎟️ 리롤권이 부족해요 · "+TICKET_COND_COST+"장 필요 (보유 "+S.ticket+"장)");return false}
+  if(S.cond>=COND_MAX){toast("🔋 컨디션이 이미 가득 찼어요 ("+S.cond+"/"+COND_MAX+")");playSfx("error");return false}
+  if(S.ticket<TICKET_COND_COST){toast("🎟️ 리롤권이 부족해요 · "+TICKET_COND_COST+"장 필요 (보유 "+S.ticket+"장)");playSfx("error");return false}
   S.ticket-=TICKET_COND_COST;
   S.cond=Math.min(COND_MAX,S.cond+1);
   if(S.cond>=COND_MAX)S.condAt=Date.now();
@@ -700,6 +700,11 @@ function loadGame(){
       draft.nick=S.nick;draft.pos=S.pos.id;draft.accent=S.accent;draft.stage=0;
       nickCheck={value:S.nick,status:"ok",reason:"local"};
       Object.keys(data.ui||{}).forEach(function(k){ui[k]=data.ui[k]});
+      /* v11: 설정에 배경음악(bgm) 추가 — 구버전 세이브에 없으면 기본 ON으로 마이그레이션 */
+      if(!ui.settings||typeof ui.settings!=="object")ui.settings={bright:false,sound:true,bgm:true};
+      if(typeof ui.settings.bright!=="boolean")ui.settings.bright=false;
+      if(typeof ui.settings.sound!=="boolean")ui.settings.sound=true;
+      if(typeof ui.settings.bgm!=="boolean")ui.settings.bgm=true;
       ui.condAdUsed=Math.max(0,+ui.condAdUsed||0);
       ui.adCoinUsed=Math.max(0,+ui.adCoinUsed||0);
       ui.adOfflineUsed=Math.max(0,+ui.adOfflineUsed||0);
@@ -908,6 +913,7 @@ function render(forceTop){
     if(appEl)appEl.style.minHeight="";
     window.scrollTo(0,0);
   }
+  syncBgm(); /* 현재 화면(홈/전투)에 맞는 BGM 트랙 유지 */
 }
 function statRowsHTML(withButton){
   return STATS.map(function(s){
@@ -1136,13 +1142,13 @@ function renderHome(){
   app.querySelectorAll("[data-choice]").forEach(function(btn){btn.onclick=function(){pickChoice(+btn.dataset.choice)}});
   var reroll=document.getElementById("choice-reroll");
   if(reroll)reroll.onclick=function(){
-    if(S.ticket<=0){toast("🎟️ 리롤권이 없어요 · 이벤트 출석 선물에서 받아보세요");return}
+    if(S.ticket<=0){toast("🎟️ 리롤권이 없어요 · 이벤트 출석 선물에서 받아보세요");playSfx("error");return}
     S.ticket--;ui.choiceIdx++;render();
     toast("🎟️ 리롤권 1장 사용 · 새 선택 카드예요 (남은 "+S.ticket+"장)");
   };
   var adc=document.getElementById("ad-choice");
   if(adc)adc.onclick=function(){
-    if(adLeftChoice()<=0){toast("📺 "+AD_EXHAUSTED_MSG);return}
+    if(adLeftChoice()<=0){toast("📺 "+AD_EXHAUSTED_MSG);playSfx("error");return}
     showAd(function(){ui.adChoiceUsed=true;ui.choiceDone=false;ui.choiceIdx++;render();toast("🃏 새 선택 카드가 열렸어요 · 오늘 남은 횟수 ("+adLeftChoice()+"/"+AD_CHOICE_PER_DAY+")")});
   };
   document.getElementById("go-growth").onclick=function(){ui.tab="growth";render()};
@@ -1150,6 +1156,7 @@ function renderHome(){
 function claimOffline(doubled){
   var amt=offlineAmt()*(doubled?2:1);
   S.coin+=amt;S.lastOfflineAt=Date.now();
+  playSfx("coin");
   render();
   if(!doubled){
     var left=adLeftOffline();
@@ -1168,6 +1175,7 @@ function claimOffline(doubled){
       showAd(function(){
         ui.adOfflineUsed=(ui.adOfflineUsed||0)+1;
         S.coin+=amt;render();
+        playSfx("coin");
         toast("🪙 연습 수익 2배 +"+fmt(amt)+" 코인 · "+adLeftText(adLeftOffline(),AD_OFFLINE_PER_DAY));
       });
     };
@@ -1214,8 +1222,8 @@ function shakeFighter(id){
 function useAbility(){
   var b=ui.battle;
   if(!b||b.finished)return;
-  if(b.abilityUsed){toast("어빌리티는 경기당 1회만 쓸 수 있어요");return}
-  if(b.turn<2){toast("⏳ 어빌리티 충전 중이에요 ("+b.turn+"/2턴)");return}
+  if(b.abilityUsed){toast("어빌리티는 경기당 1회만 쓸 수 있어요");playSfx("error");return}
+  if(b.turn<2){toast("⏳ 어빌리티 충전 중이에요 ("+b.turn+"/2턴)");playSfx("error");return}
   b.abilityUsed=true;
   S.abilityUses=(S.abilityUses||0)+1;
   var pid=S.pos.id,ratio=b.myPow/b.opPow,dmg=0,heal=0,msg="";
@@ -1240,6 +1248,7 @@ function useAbility(){
   if(dmg>0){b.opHP=Math.max(0,b.opHP-dmg);shakeFighter("fighter-opp")}
   b.log+=msg+"<br>";
   syncBattleDOM(b);
+  playSfx("ability");
   Platform.haptic();Platform.log("ability_used",{position:pid});
   saveGame();
   if(b.opHP<=0){
@@ -1274,6 +1283,7 @@ function startBattle(){
     shieldTurns:0,oppStun:false,atkBuff:false,finished:false,timer:null,speed:ui.battleSpeed||1,
     first:first,skipDelay:0,log:startLog};
   renderHome();
+  syncBgm(); /* 홈 BGM → 전투 BGM 전환 (전투 트랙은 처음부터 재생) */
   var bc=document.getElementById("battle-card");
   if(bc){
     var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1305,6 +1315,7 @@ function battleTick(){
     var lines=["🎯 정확한 에임!","⚡ 번개 같은 반응!","🧠 빈틈을 파고들었다!","🔥 과감한 진입!"];
     b.log+=lines[b.turn%lines.length]+" 상대에게 <b>-"+myDmg+"</b>"+(crit?" 크리티컬!":"")+tags+"<br>";
     shakeFighter("fighter-opp");
+    playSfx(crit?"crit":"hit");
   };
   var doOpp=function(){
     if(b.oppStun){b.oppStun=false;b.log+="🗡️ 기습에 걸려 상대가 반격하지 못했다!<br>";return;}
@@ -1318,6 +1329,7 @@ function battleTick(){
     b.myHP=Math.max(0,b.myHP-opDmg);
     b.log+="💥 상대의 반격 <b>-"+opDmg+"</b>"+otags+"<br>";
     shakeFighter("fighter-me");
+    playSfx("hit");
   };
   if(b.turn===1&&!b.first){
     b.log+="⚡ 상대가 반응속도로 선공!<br>";
@@ -1353,6 +1365,7 @@ function finishBattle(win){
   var wasChampion=!!S.champion; /* 이미 월드챔피언(엔딩) 달성 이후인지 → 64스테이지 재도전 판정 */
   var finalReplay=st===63&&wasChampion;
   ui.battle=null;S.missions.match++;
+  syncBgm(); /* 전투 종료 → 홈 BGM 복귀 */
   if(win){
     S.wins++;S.lossStreak=0;
     syncCondition();S.cond=Math.min(COND_MAX,S.cond+1);if(S.cond>=COND_MAX)S.condAt=Date.now(); /* 이기면 건 컨디션을 돌려받아요 */
@@ -1386,6 +1399,7 @@ function finishBattle(win){
     if(champion)S.career.unshift({t:"월드챔피언 달성!",d:"PC방에서 시작해 세계 정상에 올랐다. 커리어 탭에서 명예의 전당에 등록할 수 있다.",chip:"챔피언"}); /* 첫 엔딩 달성 단 1회만 (wasChampion 가드) */
     if(boss&&!champion&&!finalReplay)S.career.unshift({t:oppName(st)+" 격파",d:LEAGUES[prevLeague].name+" 보스전을 이겼다. 트로피 +2",chip:"보스전"});
     if(ui.rankJoined)Platform.submitScore(rankScore());
+    playSfx((boss||champion)?"boss_win":"win");
     Platform.haptic();Platform.log("battle_win",{stage:st,boss:boss});
     render(true); /* 경기 결과 모달을 띄우기 전에는 항상 맨 위로 */
     var beaten=oppName(st);
@@ -1413,6 +1427,7 @@ function finishBattle(win){
     document.getElementById("m-close").onclick=function(){closeModal();render()};
   }else{
     S.losses++;S.lossStreak=(S.lossStreak||0)+1;
+    playSfx("lose");
     var consolation=Math.round((15+st*2)*(S.pos.id==="tanker"?1.5:1)); /* 탱커 패시브: 위로금 +50% */
     S.coin+=consolation;
     render(true); /* 경기 결과 모달을 띄우기 전에는 항상 맨 위로 */
@@ -1494,6 +1509,7 @@ function renderGrowth(){
     var id=b.dataset.up,cost=statCost(id);
     if(S.coin<cost)return;
     S.coin-=cost;S.stats[id]+=2;S.missions.upgrade++;
+    playSfx("upgrade");
     render();toast("📈 "+STATS.filter(function(s){return s.id===id})[0].name+" +2 (전투력 "+power()+")");
   }});
   app.querySelectorAll("[data-equip]").forEach(function(b){b.onclick=function(){
@@ -1501,6 +1517,7 @@ function renderGrowth(){
     if(cost===null||S.coin<cost||S.trophy<tcost)return;
     var gain=GRADE_BONUS[S.equip[e.id]+1]-GRADE_BONUS[S.equip[e.id]];
     S.coin-=cost;if(tcost)S.trophy-=tcost;S.equip[e.id]++;S.missions.upgrade++;
+    playSfx("upgrade");
     render();toast(e.icon+" "+e.grades[S.equip[e.id]]+" 장착! "+GRADE_NAMES[S.equip[e.id]]+" 등급 · 전투력 +"+gain+(tcost?" · 🏆 -"+tcost:""));
   }});
 }
@@ -1836,6 +1853,7 @@ function renderMission(){
     var m=ms.filter(function(x){return x.id===b.dataset.mission})[0];
     if(!m.done||ui.missionsClaimed[m.id])return;
     ui.missionsClaimed[m.id]=true;S.coin+=m.reward;
+    playSfx("coin");
     if(ms.every(function(x){return ui.missionsClaimed[x.id]})){
       S.trophy+=1;
       var mrec=seasonDayRec();
@@ -2099,11 +2117,12 @@ function showCoinSheet(){
   showModal(html,"sheet");
   document.getElementById("coin-close").onclick=closeModal;
   document.getElementById("coin-ad").onclick=function(){
-    if(adLeftCoin()<=0){toast("📺 "+AD_EXHAUSTED_MSG);return}
+    if(adLeftCoin()<=0){toast("📺 "+AD_EXHAUSTED_MSG);playSfx("error");return}
     var amt=adCoinReward();
     showAd(function(){
       ui.adCoinUsed=(ui.adCoinUsed||0)+1;
       S.coin+=amt;render();showCoinSheet();
+      playSfx("coin");
       toast("🪙 광고 보상 +"+fmt(amt)+" 코인 · "+adLeftText(adLeftCoin(),AD_COIN_PER_DAY));
     });
   };
@@ -2124,6 +2143,7 @@ function claimAttend(reopen){
   var sheet=document.querySelector(".modal.sheet"),sheetY=sheet?sheet.scrollTop:0;
   ui.lastAttendDate=todayKey();
   applyReward(a);
+  playSfx("coin");
   ui.giftHistory.unshift({title:"출석 선물 "+a.day+"일차",reward:rewardText(a)});
   ui.attendDay=a.day+1; /* 15면 이번 주기 완료, 다음 날 1일차부터 */
   Platform.haptic();Platform.log("attendance_claim",{day:a.day});
@@ -2137,6 +2157,7 @@ function claimWelcome(reopen){
   var sheet=document.querySelector(".modal.sheet"),sheetY=sheet?sheet.scrollTop:0;
   ui.welcomeGift=false;
   applyReward({coin:300,ticket:5});
+  playSfx("coin");
   ui.giftHistory.unshift({title:"데뷔 선물",reward:"🪙 300 · 🎟️ 5장"});
   Platform.haptic();
   refreshUnderlying();
@@ -2343,6 +2364,7 @@ function showEvent(tab,scrollY){
       if(!d||ui.dealsBought[d.id]||S.coin<d.cost)return;
       var y=pane?pane.scrollTop:0;
       S.coin-=d.cost;ui.dealsBought[d.id]=true;applyReward(d.reward);
+      playSfx("coin");
       refreshUnderlying();showEvent("deal",y);
       toast(d.ic+" "+d.t+" 구매 완료 · "+rewardText(d.reward));
     };
@@ -2353,6 +2375,7 @@ function showEvent(tab,scrollY){
       if(!s||S.ticket<s.costTicket)return;
       var y=pane?pane.scrollTop:0;
       S.ticket-=s.costTicket;ui.shopCounts[s.id]=(ui.shopCounts[s.id]||0)+1;applyReward(s.reward);
+      playSfx("coin");
       refreshUnderlying();showEvent("shop",y);
       toast(s.ic+" "+s.t+" 교환 완료 · 남은 리롤권 "+S.ticket+"장");
     };
@@ -2363,6 +2386,7 @@ function showEvent(tab,scrollY){
       if(!t||S.trophy<t.cost||trophyShopOwned(t))return;
       var y=pane?pane.scrollTop:0;
       S.trophy-=t.cost;
+      playSfx("coin");
       if(t.once==="frame")S.frame=true;
       else if(t.once==="title")S.title="트로피 사냥꾼";
       else if(t.id==="trophy-coin"){
@@ -2401,8 +2425,10 @@ function settingsMainHTML(){
     +'<span class="s-val">이름 · 팀 컬러</span><span class="s-arrow">›</span></button></div>'
 
     +'<div class="set-sec">소리</div><div class="set-group">'
-    +'<div class="set-row"><span class="s-ic">🔊</span><span class="s-name">버튼 소리</span>'
-    +'<button class="switch '+(st.sound?"on":"")+'" data-toggle="sound" aria-label="버튼 소리 토글" aria-pressed="'+st.sound+'"></button></div></div>'
+    +'<div class="set-row"><span class="s-ic">🎵</span><span class="s-name">배경음악</span>'
+    +'<button class="switch '+(st.bgm?"on":"")+'" data-toggle="bgm" aria-label="배경음악 토글" aria-pressed="'+!!st.bgm+'"></button></div>'
+    +'<div class="set-row"><span class="s-ic">🔊</span><span class="s-name">효과음</span>'
+    +'<button class="switch '+(st.sound?"on":"")+'" data-toggle="sound" aria-label="효과음 토글" aria-pressed="'+!!st.sound+'"></button></div></div>'
 
     +'<div class="set-sec">도움</div>'
     +'<div class="help-grid">'
@@ -2514,8 +2540,11 @@ function showSettings(view,scrollY){
     b.onclick=function(){
       var k=b.dataset.toggle;
       ui.settings[k]=!ui.settings[k];
+      saveGame(true);
+      syncBgm();
       showSettings("main",keepY());
-      toast(ui.settings.sound?"🔊 버튼 소리를 켰어요":"🔇 버튼 소리를 껐어요");
+      if(k==="bgm")toast(ui.settings.bgm?"🎵 배경음악을 켰어요":"🔇 배경음악을 껐어요");
+      else toast(ui.settings.sound?"🔊 효과음을 켰어요":"🔇 효과음을 껐어요");
     };
   });
   overlay.querySelectorAll("[data-legal]").forEach(function(b){
@@ -2628,11 +2657,13 @@ function showAd(onDone){
   }
   _adBusy=true;
   closeModal();
+  _adPlaying=true;syncBgm(); /* 보상형 광고 소리와 겹치지 않게 BGM 일시정지 */
   var settled=false,timer=null;
   var finish=function(ok){
     if(settled)return;
     settled=true;
     if(timer)clearTimeout(timer);
+    _adPlaying=false;syncBgm(); /* 광고 종료(완료·실패·닫힘) → 현재 화면 BGM 재개 */
     if(ok){
       _adBusy=false;
       try{onDone()}catch(e){}
@@ -2647,26 +2678,154 @@ function showAd(onDone){
     finish(false);
   });
 }
-/* button sound (설정에서 끌 수 있어요) */
+/* ---------- audio: 홈·전투 BGM 2곡 + Web Audio 상황별 효과음 ----------
+   · BGM: assets/bgm-home.mp3 · assets/bgm-battle.mp3 (루프, 볼륨 0.26) — 설정의 '배경음악' 토글
+   · 효과음: 추가 파일 0개, playSfx(kind)가 Web Audio로 합성 — 설정의 '효과음' 토글
+   · iOS/토스 자동재생 정책: 첫 사용자 터치/클릭 후에만 재생을 시도하고 play() 거부는 조용히 무시해요.
+   · document.hidden(백그라운드) · 보상형 광고(_adPlaying) 중에는 자동 일시정지되고 돌아오면 재개돼요. */
 var audioCtx=null;
-document.addEventListener("click",function(e){
-  if(!S||!ui.settings.sound||!e.target.closest("button"))return;
+var BGM_VOLUME=0.26;
+var bgmHome=null,bgmBattle=null,_bgmTrack="home",_bgmUnlocked=false,_adPlaying=false,_pageHidden=false;
+var _lastSfxAt=0,_sfxHist=[],_tapCount=0;
+function initBgm(){
+  if(bgmHome&&bgmBattle)return;
   try{
-    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==="suspended")audioCtx.resume();
-    var o=audioCtx.createOscillator(),g=audioCtx.createGain();
-    o.type="sine";o.frequency.value=660;
-    g.gain.setValueAtTime(0.035,audioCtx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+0.09);
-    o.connect(g);g.connect(audioCtx.destination);
-    o.start();o.stop(audioCtx.currentTime+0.1);
-  }catch(err){}
+    if(!bgmHome){bgmHome=new Audio("./assets/bgm-home.mp3");bgmHome.loop=true;bgmHome.preload="auto";bgmHome.volume=BGM_VOLUME;}
+    if(!bgmBattle){bgmBattle=new Audio("./assets/bgm-battle.mp3");bgmBattle.loop=true;bgmBattle.preload="auto";bgmBattle.volume=BGM_VOLUME;}
+  }catch(e){}
+}
+/* 현재 화면(홈 vs 전투)에 맞는 트랙 하나만 재생해요. 전투 진입 시 전투 트랙은 처음부터, 홈 복귀 시엔 멈췄던 지점부터. */
+function syncBgm(){
+  if(!S)return;
+  initBgm();
+  var track=ui.battle?"battle":"home";
+  var cur=track==="battle"?bgmBattle:bgmHome,other=track==="battle"?bgmHome:bgmBattle;
+  if(other&&!other.paused){try{other.pause()}catch(e){}}
+  if(_bgmTrack!==track){
+    _bgmTrack=track;
+    if(track==="battle"&&cur){try{cur.currentTime=0}catch(e){}}
+  }
+  var allow=!!(ui.settings&&ui.settings.bgm&&_bgmUnlocked&&!_adPlaying&&!_pageHidden);
+  if(!allow){if(cur&&!cur.paused){try{cur.pause()}catch(e){}}return}
+  if(cur&&cur.paused){
+    try{var p=cur.play();if(p&&typeof p.catch==="function")p.catch(function(){});}catch(e){}
+  }
+}
+/* 첫 사용자 제스처에서 오디오 잠금 해제 + 현재 화면 트랙 재생 시도 (iOS/토스 자동재생 정책 대응) */
+function _pgAudioGesture(){
+  try{
+    if(!_bgmUnlocked)_bgmUnlocked=true;
+    if(S)syncBgm(); /* 온보딩 첫 클릭에서 S가 막 생겼다면 startBattle()의 syncBgm이 바로 재생해요 */
+    if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();
+  }catch(e){}
+}
+["pointerdown","touchstart","click","keydown"].forEach(function(ev){
+  document.addEventListener(ev,_pgAudioGesture,{capture:true,passive:true});
 });
-
+/* Web Audio 합성 도구: 사인/삼각/스퀘어 톤과 노이즈 스웝 */
+function _audioCtxGet(){
+  if(!audioCtx){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}
+  if(audioCtx.state==="suspended"){try{audioCtx.resume()}catch(e){}}
+  return audioCtx;
+}
+function sfxTone(ctx,o){
+  var t0=ctx.currentTime+(o.delay||0),dur=o.dur||0.1,vol=o.vol==null?0.05:o.vol;
+  var osc=ctx.createOscillator(),g=ctx.createGain();
+  osc.type=o.type||"sine";
+  osc.frequency.setValueAtTime(o.f0,t0);
+  if(o.f1&&o.f1!==o.f0)osc.frequency.exponentialRampToValueAtTime(Math.max(20,o.f1),t0+dur);
+  g.gain.setValueAtTime(0.0001,t0);
+  g.gain.exponentialRampToValueAtTime(vol,t0+Math.min(0.014,dur*0.3));
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  osc.connect(g);g.connect(ctx.destination);
+  osc.start(t0);osc.stop(t0+dur+0.03);
+}
+function sfxNoise(ctx,o){
+  var t0=ctx.currentTime+(o.delay||0),dur=o.dur||0.08,vol=o.vol==null?0.09:o.vol;
+  var len=Math.max(1,Math.floor(ctx.sampleRate*dur));
+  var buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+  for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+  var src=ctx.createBufferSource();src.buffer=buf;
+  var f=ctx.createBiquadFilter();f.type=o.filter||"lowpass";
+  f.frequency.setValueAtTime(o.f0||1000,t0);
+  f.frequency.exponentialRampToValueAtTime(Math.max(40,o.f1||160),t0+dur);
+  var g=ctx.createGain();
+  g.gain.setValueAtTime(vol,t0);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  src.connect(f);f.connect(g);g.connect(ctx.destination);
+  src.start(t0);src.stop(t0+dur+0.03);
+}
+function playSfx(kind){
+  try{
+    if(!S||!ui.settings||!ui.settings.sound)return;
+    var now=(typeof performance!=="undefined"&&performance.now)?performance.now():Date.now();
+    if(kind!=="tap"){
+      _lastSfxAt=now;window.__pgLastSfx=kind;
+      _sfxHist.push(kind);if(_sfxHist.length>40)_sfxHist.shift();
+    }else if(now-_lastSfxAt<35){return} /* 같은 버튼이 이미 전용 효과음을 냈으면 탭 소리를 겹치지 않게 */
+    if(kind==="tap")_tapCount++; /* 중복 방지로 건너뛴 탭은 세지 않아요 */
+    var ctx=_audioCtxGet();if(!ctx)return;
+    switch(kind){
+      case "tap": /* 짧은 클릭 팝 520→680Hz */
+        sfxTone(ctx,{type:"sine",f0:520,f1:680,dur:0.07,vol:0.045});break;
+      case "hit": /* 일반 공격 타격음: 저역 스웝 + 노이즈 */
+        sfxNoise(ctx,{f0:1200,f1:160,dur:0.08,vol:0.10});
+        sfxTone(ctx,{type:"triangle",f0:180,f1:90,dur:0.08,vol:0.06});break;
+      case "crit": /* 크리티컬: 밝고 강한 2음 임팩트 */
+        sfxNoise(ctx,{f0:2400,f1:220,dur:0.10,vol:0.12});
+        sfxTone(ctx,{type:"square",f0:880,f1:1320,dur:0.07,vol:0.05});
+        sfxTone(ctx,{type:"triangle",f0:1320,f1:660,dur:0.12,vol:0.06,delay:0.05});break;
+      case "ability": /* 어빌리티 발동: 상승 아르페지오 */
+        [523.25,659.25,783.99,1046.5].forEach(function(f,i){sfxTone(ctx,{type:"triangle",f0:f,f1:f,dur:0.16,vol:0.07,delay:i*0.055})});break;
+      case "win": /* 경기 승리 팡파르: C-E-G-C 상행 */
+        [523.25,659.25,783.99,1046.5].forEach(function(f,i){sfxTone(ctx,{type:"triangle",f0:f,f1:f,dur:0.22,vol:0.075,delay:i*0.11})});break;
+      case "boss_win": /* 보스/월드챔피언 승리: 더 풍성한 상행 코드 */
+        [392,523.25,659.25,783.99,1046.5,1318.51].forEach(function(f,i){
+          sfxTone(ctx,{type:"triangle",f0:f,f1:f,dur:0.30,vol:0.07,delay:i*0.10});
+          sfxTone(ctx,{type:"sine",f0:f/2,f1:f/2,dur:0.30,vol:0.04,delay:i*0.10});
+        });break;
+      case "lose": /* 패배/컨디션 소모: 부드러운 하행 2음 */
+        sfxTone(ctx,{type:"sine",f0:392,f1:329.63,dur:0.20,vol:0.07});
+        sfxTone(ctx,{type:"sine",f0:329.63,f1:261.63,dur:0.30,vol:0.07,delay:0.18});break;
+      case "upgrade": /* 스탯·장비 강화: 상승 차임 */
+        [659.25,987.77].forEach(function(f,i){sfxTone(ctx,{type:"triangle",f0:f,f1:f*1.01,dur:0.16,vol:0.07,delay:i*0.08})});break;
+      case "coin": /* 연습 수익·광고 코인·미션·출석·상점 교환: 반짝이는 2음 딩딩 */
+        [1318.51,1760].forEach(function(f,i){sfxTone(ctx,{type:"sine",f0:f,f1:f,dur:0.12,vol:0.055,delay:i*0.07})});break;
+      case "error": /* 비활성/부족 안내: 부드러운 낮은 틱 */
+        sfxTone(ctx,{type:"sine",f0:170,f1:130,dur:0.09,vol:0.05});break;
+    }
+  }catch(e){}
+}
+/* 버튼 탭 소리 (설정의 '효과음' 토글) — 전용 효과음을 낸 버튼은 playSfx 안에서 중복 방지됨 */
+document.addEventListener("click",function(e){
+  if(!S||!ui.settings||!ui.settings.sound||!e.target.closest("button"))return;
+  playSfx("tap");
+});
+/* 탭 전환 · 백그라운드 복귀 시 현재 화면 트랙 동기화 */
+function syncBgmNow(){try{syncBgm();if(_pageHidden&&audioCtx&&audioCtx.state==="running")audioCtx.suspend()}catch(e){}}
 document.addEventListener("visibilitychange",function(){
-  if(document.hidden&&audioCtx)audioCtx.suspend();
-  if(!document.hidden){applyDailyReset();if(S)render()}
+  _pageHidden=!!document.hidden;
+  if(document.hidden){
+    syncBgmNow();
+  }else{
+    applyDailyReset();if(S){render()}else{syncBgmNow()}
+    if(audioCtx&&audioCtx.state==="suspended"){try{audioCtx.resume()}catch(e){}}
+  }
 });
+/* 검증용 읽기 전용 오디오 상태 (UI 동작에는 쓰이지 않아요) */
+window.__pgAudioState=function(){
+  initBgm();
+  return {
+    unlocked:_bgmUnlocked,hidden:_pageHidden,adPlaying:_adPlaying,
+    bgmOn:!!(ui.settings&&ui.settings.bgm),soundOn:!!(ui.settings&&ui.settings.sound),
+    track:(S&&ui.battle)?"battle":"home",active:_bgmTrack,
+    homePlaying:!!(bgmHome&&!bgmHome.paused),battlePlaying:!!(bgmBattle&&!bgmBattle.paused),
+    homePaused:bgmHome?bgmHome.paused:true,battlePaused:bgmBattle?bgmBattle.paused:true,
+    homeTime:bgmHome?bgmHome.currentTime:0,battleTime:bgmBattle?bgmBattle.currentTime:0,
+    ctxState:audioCtx?audioCtx.state:"none",
+    lastSfx:window.__pgLastSfx||"",sfxHist:_sfxHist.slice(),tapCount:_tapCount
+  };
+};
 /* 1초 타이머: 연습 수익·컨디션 표시 갱신, KST 자정이 지나면 일일 초기화, 월요일 00:00에 주간 시즌 초기화 */
 setInterval(function(){
   if(!S)return;
