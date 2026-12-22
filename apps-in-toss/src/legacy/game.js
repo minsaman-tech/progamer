@@ -449,7 +449,7 @@ function newState(){
     cond:COND_MAX,condAt:Date.now(),seasonWins:0,seasonStages:0,seasonBoss:0,seasonDays:{},
     champion:false,championAt:0,bestStage:0,finalReplay:{date:"",count:0},
     equip:{keyboard:0,mouse:0,headset:0,chair:0},
-    wins:0,losses:0,inherit:0,abilityUses:0,lossStreak:0,title:"",frame:false,rookieFrame:false,
+    wins:0,losses:0,inherit:0,abilityUses:0,lossStreak:0,title:"",ownedTitles:[],frame:false,rookieFrame:false,
     missions:{match:0,upgrade:0,choice:0},
     /* v13: 보스 재도전 보정 · 연습 경기 일일 기록 · 루키 7일 목표 · 첫 시즌 루키 보상 */
     bossRetry:{stage:-1,count:0},practice:{date:"",count:0},rookie:{claimed:{}},
@@ -676,7 +676,7 @@ function claimRookieGoal(n){
   var r=gs.reward||{};
   if(r.coin)S.coin+=r.coin;
   if(r.ticket)S.ticket+=r.ticket;
-  if(r.title)S.title=r.title;
+  if(r.title){addOwnedTitle(r.title);S.title=r.title;}
   if(r.frame)S.rookieFrame=true;
   playSfx("coin");Platform.haptic();
   ui.giftHistory.unshift({title:"루키 7일 목표 "+n+"일차",reward:gs.rewardText});
@@ -1098,6 +1098,10 @@ function loadGame(){
       S.abilityUses=Math.max(0,+S.abilityUses||0);
       S.inherit=Math.max(0,+S.inherit||0);
       S.title=S.title||"";S.frame=!!S.frame;
+      /* v14: 보유 칭호 목록 — 구버전 세이브에 S.title만 있으면 [S.title]로 복원 */
+      if(!Array.isArray(S.ownedTitles))S.ownedTitles=[];
+      S.ownedTitles=S.ownedTitles.filter(function(t,i){return typeof t==="string"&&t&&S.ownedTitles.indexOf(t)===i});
+      if(S.title&&S.ownedTitles.indexOf(S.title)<0)S.ownedTitles.push(S.title);
       /* v13 마이그레이션: 보스 재도전 보정 · 연습 경기 · 루키 7일 목표 · 첫 시즌 루키 보상 · 누적 카운터 */
       S.rookieFrame=!!S.rookieFrame;
       S.bossRetry=(S.bossRetry&&typeof S.bossRetry==="object"&&isFinite(+S.bossRetry.stage))?{stage:+S.bossRetry.stage,count:Math.max(0,Math.min(3,+S.bossRetry.count||0))}:{stage:-1,count:0};
@@ -1471,6 +1475,7 @@ function renderHome(){
   var html=rookieCardHTML()
    +'<div class="greet"><div class="gthumb'+(S.frame?" framed":"")+(S.rookieFrame?" rookie-framed":"")+'">'+myImg()+'</div><div>'
     +'<h1>안녕하세요,<br>'+esc(S.nick)+'님!</h1>'
+    +(S.title?'<div class="title-tag home-title" id="home-title">👑 '+esc(S.title)+'</div>':'')
     +'<p>오늘도 성장할 준비 됐어요 🔥</p>'
     +'<button class="cond-chip'+(S.cond>0?'':' empty')+'" id="cond-chip" aria-label="컨디션 '+S.cond+' / '+COND_MAX+'">🔋 '+S.cond+'/'+COND_MAX
     +(S.cond>=COND_MAX?' <span class="cc-sub">가득 참</span>':' · 다음 회복 <span class="cond-timer" data-cond-timer>'+condNextText()+'</span>')
@@ -2471,7 +2476,38 @@ var TROPHY_SHOP=[
  {id:"trophy-frame",ic:"💠",t:"네온 프로필 프레임",d:"프로필에 금빛 프레임 장착 (1회)",cost:2,once:"frame"},
  {id:"trophy-title",ic:"👑",t:"한정 칭호 '트로피 사냥꾼'",d:"프로필에 표시되는 한정 칭호 (1회)",cost:3,once:"title"}
 ];
-function trophyShopOwned(item){return (item.once==="frame"&&S.frame)||(item.once==="title"&&S.title==="트로피 사냥꾼")}
+var TROPHY_SHOP_TITLE="트로피 사냥꾼";
+/* v14: 보유 칭호는 ownedTitles에 누적 보관하고, S.title은 지금 장착 중인 칭호만 가리켜요. */
+function ownedTitlesList(){
+  if(!S)return [];
+  var list=Array.isArray(S.ownedTitles)?S.ownedTitles.slice():[];
+  if(S.title&&list.indexOf(S.title)<0)list.push(S.title);
+  return list.filter(function(t,i){return t&&list.indexOf(t)===i});
+}
+function addOwnedTitle(t){
+  if(!S||!t)return;
+  if(!Array.isArray(S.ownedTitles))S.ownedTitles=[];
+  if(S.ownedTitles.indexOf(t)<0)S.ownedTitles.push(t);
+}
+function hasOwnedTitle(t){
+  if(!S||!t)return false;
+  return (Array.isArray(S.ownedTitles)&&S.ownedTitles.indexOf(t)>=0)||S.title===t;
+}
+function equipTitle(t){
+  if(!hasOwnedTitle(t))return false;
+  S.title=t;
+  return true;
+}
+function titleSettingsHTML(){
+  if(!S.title)return "";
+  var list=ownedTitlesList();
+  if(list.length<2)return '<div class="set-row"><span class="s-name">칭호</span><span class="s-val" style="color:var(--gold)">👑 '+esc(S.title)+'</span></div>';
+  return '<div class="set-row" style="flex-wrap:wrap;row-gap:9px"><span class="s-name">칭호</span><span class="s-val" style="color:var(--gold)">👑 '+esc(S.title)+'</span>'
+    +'<div class="title-pick" role="group" aria-label="보유 칭호 교체">'+list.map(function(t){var on=t===S.title;
+      return '<button class="title-opt'+(on?" on":"")+'" data-equip-title="'+esc(t)+'" aria-pressed="'+on+'"'+(on?" disabled":"")+'>'+(on?"✓ ":"")+esc(t)+'</button>';
+    }).join("")+'</div></div>';
+}
+function trophyShopOwned(item){return (item.once==="frame"&&S.frame)||(item.once==="title"&&hasOwnedTitle(TROPHY_SHOP_TITLE))}
 /* 이벤트 모달 좌측 메뉴 빨간 점: 지금 바로 받거나 교환할 수 있는 보상이 있는 메뉴에만 켜요.
    · 출석 선물(attend): 오늘 출석 보상을 아직 받지 않았을 때
    · 이벤트 상점(shop): 보유 리롤권·트로피로 바로 교환할 수 있는 보상이 있을 때
@@ -2890,7 +2926,7 @@ function showEvent(tab,scrollY){
       S.trophy-=t.cost;
       playSfx("coin");
       if(t.once==="frame")S.frame=true;
-      else if(t.once==="title")S.title="트로피 사냥꾼";
+      else if(t.once==="title"){addOwnedTitle(TROPHY_SHOP_TITLE);S.title=TROPHY_SHOP_TITLE;}
       else if(t.id==="trophy-coin"){
         var amt=trophyCoinReward();
         S.coin+=amt;
@@ -2899,6 +2935,7 @@ function showEvent(tab,scrollY){
         return;
       }
       else applyReward(t.reward);
+      saveGame(true);
       refreshUnderlying();showEvent("shop",y);
       toast(t.ic+" "+t.t+" 교환 완료 · 남은 트로피 "+S.trophy+"개");
     };
@@ -2969,7 +3006,7 @@ function settingsSubHTML(view){
       +'<div class="set-row"><span class="s-name">기본 패시브</span><span class="s-val">'+S.pos.passive.icon+" "+S.pos.passive.name+'</span></div>'
       +'<div class="set-row" style="align-items:flex-start"><span class="s-name">패시브 효과</span><span class="s-val" style="font-size:12px;text-align:right;max-width:62%">'+S.pos.passive.desc+'</span></div>'
       +'<div class="set-row"><span class="s-name">어빌리티</span><span class="s-val">'+S.pos.ability.icon+" "+S.pos.ability.name+'</span></div>'
-      +(S.title?'<div class="set-row"><span class="s-name">칭호</span><span class="s-val" style="color:var(--gold)">👑 '+esc(S.title)+'</span></div>':"")
+      +titleSettingsHTML()
       +'<div class="set-row"><span class="s-name">현재 리그</span><span class="s-val">'+LEAGUES[leagueIdx()].name+'</span></div></div>';
   }
   if(view==="faq"){
@@ -3077,6 +3114,14 @@ function showSettings(view,scrollY){
       S.accent=b.dataset.setAccent;draft.accent=S.accent;
       refreshUnderlying();showSettings("team");
       toast("🎨 팀 컬러를 "+teamColor(S.accent).name+josaRo(teamColor(S.accent).name)+" 바꿨어요");
+    };
+  });
+  overlay.querySelectorAll("[data-equip-title]").forEach(function(b){
+    b.onclick=function(){
+      var t=b.dataset.equipTitle;
+      if(!equipTitle(t))return;
+      saveGame(true);refreshUnderlying();showSettings("team",keepY());
+      toast("👑 칭호를 '"+t+"'"+josaRo(t)+" 바꿨어요");
     };
   });
   var toShop=document.getElementById("set-to-shop");
@@ -3390,7 +3435,9 @@ window.__progamer={
   daysSinceJoin:daysSinceJoin,adsOn:adsOn,adStageCondOK:adStageCondOK,adStageBonusOK:adStageBonusOK,
   seasonDaysLeft:seasonDaysLeft,firstWinGiftPending:firstWinGiftPending,shareCareer:shareCareer,
   safeLog:safeLog,
-  get ATTEND(){return ATTEND},get ROOKIE_GOALS(){return ROOKIE_GOALS},get GRADE_BONUS(){return GRADE_BONUS}
+  /* v14 검증·디버그용 */
+  ownedTitlesList:ownedTitlesList,hasOwnedTitle:hasOwnedTitle,equipTitle:equipTitle,trophyShopOwned:trophyShopOwned,
+  get ATTEND(){return ATTEND},get ROOKIE_GOALS(){return ROOKIE_GOALS},get GRADE_BONUS(){return GRADE_BONUS},get TROPHY_SHOP(){return TROPHY_SHOP}
 };
 
 export {};
