@@ -1,0 +1,8 @@
+{
+  "appId": "com.example.progamerleague",
+  "appName": "프로게이머 키우기: 팀 리그",
+  "webDir": "dist",
+  "backgroundColor": "#070b1f",
+  "ios": { "contentInset": "never" },
+  "android": { "allowMixedContent": false }
+}
