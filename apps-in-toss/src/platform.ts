@@ -13,7 +13,9 @@
    - Ads        : showRewardedAd / adsAvailable — 공식 순서
                   isSupported() → loadFullScreenAd → loaded → showFullScreenAd
                   → userEarnedReward(보상) → dismissed(resolve) / onError·타임아웃(false)
-                  지금은 토스 공식 테스트 광고 ID가 들어 있어요 (검토 요청 전 실제 ID 교체 필수).
+                  광고 비활성화(초기 출시·검토용) — AD_GROUP_ID가 비어 있어 adsAvailable()=false가 되고
+                  게임의 광고 버튼은 자동 숨김돼요. 사업자 등록 후 콘솔에서 실제 adGroupId를 발급받으면
+                  채워서 다시 켜면 됨.
    - backEvent  : setModalOpen(true/false)로 구독/해제 — 모달·시트가 열려 있을 때만
                   구독해 뒤로가기로 먼저 닫고, 없으면 토스 기본 뒤로가기 동작
    - 게임센터 리더보드(submitScore/openLeaderboard)·닉네임 서버 중복확인
@@ -32,8 +34,8 @@ import {
 } from '@apps-in-toss/web-framework';
 
 /** 리워드 광고 그룹 ID — 콘솔 `인앱 광고`에서 발급받으면 여기만 채우면 돼요. */
-// NOTE: 테스트 전용 ID. 정식 검토 요청 전 콘솔 발급 실제 adGroupId로 반드시 교체!
-export const AD_GROUP_ID = 'ait-ad-test-rewarded-id';
+// 광고 비활성화(초기 출시·검토용). 사업자 등록 후 콘솔에서 실제 adGroupId를 발급받으면 채워서 다시 켜면 됨.
+export const AD_GROUP_ID = '';
 
 const STORAGE_TIMEOUT_MS = 2000;
 /** 광고 로드(~loaded)·표시 시작(~show) 응답 대기 제한 — 15초 안에 응답이 없으면 실패(false)로 처리 */
